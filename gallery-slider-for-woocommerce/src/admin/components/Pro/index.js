@@ -20,6 +20,5 @@ export {
 	FeaturePopoverProvider,
 	useFeaturePopover,
 	lockedOptionContent,
-	layoutLimitContent,
 } from './FeaturePopover';
 export { MoreInPro, ProDimensionRow, ProToggleRow, UpsellCard } from './blocks';

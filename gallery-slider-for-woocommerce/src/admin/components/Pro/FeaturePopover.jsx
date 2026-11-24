@@ -9,8 +9,6 @@ import {
 	useRef,
 	useState,
 } from '@wordpress/element';
-import { useDispatch, useSelect } from '@wordpress/data';
-import { STORE_NAME } from '../../store/constants';
 import { openPricing, useProUrl } from './shared';
 import { PopoverVisual } from './visuals';
 
@@ -221,11 +219,6 @@ export const FeaturePopoverProvider = ( { children } ) => {
 	// `{ content, place, isClosing, key }` of the open card, or null.
 	const [ popover, setPopover ] = useState( null );
 	const proUrl = useProUrl();
-	const prompt = useSelect(
-		( select ) => select( STORE_NAME ).getProPrompt(),
-		[]
-	);
-	const { setProPrompt } = useDispatch( STORE_NAME );
 	const popoverRef = useRef( null );
 	popoverRef.current = popover;
 	const cardRef = useRef();
@@ -445,14 +438,6 @@ export const FeaturePopoverProvider = ( { children } ) => {
 		};
 	}, [ close, isOpen, stopCorridor ] );
 
-	// An upsell asked for by the store (e.g. the server refused a layout).
-	useEffect( () => {
-		if ( prompt ) {
-			open( null, { title: prompt.title, text: prompt.text } );
-			setProPrompt( null );
-		}
-	}, [ prompt, open, setProPrompt ] );
-
 	const value = useMemo(
 		() => ( { open, close, bindTrigger, proUrl } ),
 		[ open, close, bindTrigger, proUrl ]
@@ -531,22 +516,6 @@ export const lockedOptionContent = ( title ) => ( {
 	title,
 	text: __(
 		'Available in Reno Product Gallery Pro.',
-		'gallery-slider-for-woocommerce'
-	),
-} );
-
-/**
- * Content of the "Unlimited per-product layouts" popover.
- *
- * @return {Object} Popover content.
- */
-export const layoutLimitContent = () => ( {
-	title: __(
-		'Unlimited per-product layouts',
-		'gallery-slider-for-woocommerce'
-	),
-	text: __(
-		'Free includes one per-product layout. Pro lets you create and assign as many as you need.',
 		'gallery-slider-for-woocommerce'
 	),
 } );

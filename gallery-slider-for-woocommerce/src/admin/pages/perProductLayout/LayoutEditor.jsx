@@ -7,7 +7,6 @@ import { STORE_NAME } from '../../store/constants';
 import ConfirmDialog from '../settings/ConfirmDialog';
 import SplitView from '../globalSettings/SplitView';
 import LivePreview from '../globalSettings/LivePreview';
-import { layoutLimitContent } from '../../components/Pro';
 import AssignDrawer from './AssignDrawer';
 
 /**
@@ -30,8 +29,7 @@ const LayoutEditor = () => {
 		},
 		[]
 	);
-	const { resolveLeave, closeLayoutEditor, setProPrompt } =
-		useDispatch( STORE_NAME );
+	const { resolveLeave, closeLayoutEditor } = useDispatch( STORE_NAME );
 	const isNew = 'new' === target;
 
 	// The free plugin keeps one layout: a new one (e.g. `#layouts/new`
@@ -54,7 +52,6 @@ const LayoutEditor = () => {
 						: layouts.length >= ( data?.limit || 1 );
 				if ( isCurrent && isBlocked ) {
 					closeLayoutEditor();
-					setProPrompt( layoutLimitContent() );
 				}
 			} )
 			// Saving still gets the server's `wcgs_layout_limit` error.
@@ -62,7 +59,7 @@ const LayoutEditor = () => {
 		return () => {
 			isCurrent = false;
 		};
-	}, [ isNew, closeLayoutEditor, setProPrompt ] );
+	}, [ isNew, closeLayoutEditor ] );
 
 	// Warn before the browser leaves the page with unsaved changes.
 	useEffect( () => {

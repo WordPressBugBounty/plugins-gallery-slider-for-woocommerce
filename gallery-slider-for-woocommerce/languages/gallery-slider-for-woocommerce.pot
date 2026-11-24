@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv3.
 msgid ""
 msgstr ""
-"Project-Id-Version: Reno Product Gallery (formerly WooGallery) 4.0.0\n"
+"Project-Id-Version: Reno Product Gallery (formerly WooGallery) 4.0.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/gallery-slider-for-woocommerce\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-10T11:02:48+00:00\n"
+"POT-Creation-Date: 2026-11-23T12:50:59+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: gallery-slider-for-woocommerce\n"
@@ -26,7 +26,7 @@ msgstr ""
 
 #. Description of the plugin
 #: woo-gallery-slider.php
-msgid "Reno Product Gallery plugin allows you to insert additional images for each variation to let visitors see different images when product variations are switched. Increase your sales by transforming the WooCommerce default product gallery instantly to a beautiful thumbnails gallery slider on a single product page."
+msgid "Reno Product Gallery plugin allows you to insert additional images for each variation to let visitors see different images when product variations are switched. Increase your sales by transforming the WooCommerce default product gallery instantly to a beautiful thumbnail gallery slider on a single product page."
 msgstr ""
 
 #. Author of the plugin
@@ -53,7 +53,7 @@ msgstr ""
 #: admin/class-woo-gallery-slider-admin.php:132
 #: build/admin/wcgs-dashboard.js:30
 #: build/admin/wcgs-dashboard.js:53
-#: src/admin/pages/perProductLayout/LayoutList.jsx:479
+#: src/admin/pages/perProductLayout/LayoutList.jsx:468
 #: src/admin/pages/wizard/constants.js:18
 msgid "Layout"
 msgstr ""
@@ -144,29 +144,40 @@ msgid_plural "Cleared %d cached entries."
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/dashboard/class-woo-gallery-slider-dashboard.php:127
+#: admin/dashboard/class-woo-gallery-slider-dashboard.php:128
 msgid "Reno Product Gallery Dashboard"
 msgstr ""
 
-#: admin/dashboard/class-woo-gallery-slider-dashboard.php:128
-msgid "Dashboard"
+#: admin/dashboard/class-woo-gallery-slider-dashboard.php:129
+#: build/admin/wcgs-dashboard.js:1
+#: build/admin/wcgs-dashboard.js:15
+#: build/admin/wcgs-dashboard.js:16
+#: build/admin/wcgs-dashboard.js:46
+#: build/admin/wcgs-dashboard.js:48
+#: src/admin/constants/tabs.js:11
+#: src/admin/pages/globalSettings/SettingsPanel/index.jsx:24
+#: src/admin/pages/globalSettings/Sidebar/index.jsx:40
+#: src/admin/pages/globalSettings/SplitView/index.jsx:31
+#: src/admin/pages/settings/ImportExportTab.jsx:14
+#: src/admin/pages/settings/ImportExportTab.jsx:84
+msgid "Global Settings"
 msgstr ""
 
-#: admin/dashboard/class-woo-gallery-slider-dashboard.php:135
 #: admin/dashboard/class-woo-gallery-slider-dashboard.php:136
+#: admin/dashboard/class-woo-gallery-slider-dashboard.php:137
 #: build/admin/wcgs-dashboard.js:1
 #: build/admin/wcgs-dashboard.js:29
 #: build/admin/wcgs-dashboard.js:47
 #: build/admin/wcgs-dashboard.js:55
 #: src/admin/constants/tabs.js:15
-#: src/admin/pages/perProductLayout/LayoutList.jsx:283
-#: src/admin/pages/settings/ImportExportTab.jsx:61
+#: src/admin/pages/perProductLayout/LayoutList.jsx:274
+#: src/admin/pages/settings/ImportExportTab.jsx:60
 #: src/admin/pages/wizard/DoneStep.jsx:113
 msgid "Per-Product Layouts"
 msgstr ""
 
-#: admin/dashboard/class-woo-gallery-slider-dashboard.php:142
 #: admin/dashboard/class-woo-gallery-slider-dashboard.php:143
+#: admin/dashboard/class-woo-gallery-slider-dashboard.php:144
 #: includes/class-woo-gallery-slider.php:116
 #: build/admin/wcgs-dashboard.js:1
 #: build/admin/wcgs-dashboard.js:52
@@ -175,8 +186,8 @@ msgstr ""
 msgid "Settings"
 msgstr ""
 
-#: admin/dashboard/class-woo-gallery-slider-dashboard.php:151
 #: admin/dashboard/class-woo-gallery-slider-dashboard.php:152
+#: admin/dashboard/class-woo-gallery-slider-dashboard.php:153
 msgid "Variation Swatches"
 msgstr ""
 
@@ -306,7 +317,7 @@ msgstr ""
 
 #: admin/dashboard/class-woo-gallery-slider-settings-api.php:458
 #: build/admin/wcgs-dashboard.js:49
-#: src/admin/pages/settings/ImportExportTab.jsx:289
+#: src/admin/pages/settings/ImportExportTab.jsx:283
 msgid "This file is not a Reno Product Gallery export."
 msgstr ""
 
@@ -337,27 +348,61 @@ msgstr ""
 msgid "Once Weekly"
 msgstr ""
 
-#: admin/partials/class-wgs-admin-notices.php:164
+#. translators: %s: plugin name.
+#: admin/partials/class-wgs-admin-notices.php:112
+#, php-format
+msgid "Enjoying %s?"
+msgstr ""
+
+#. translators: 1: plugin name, 2: WordPress.org reviews link.
+#: admin/partials/class-wgs-admin-notices.php:113
+#, php-format
+msgid "We hope you had a wonderful experience using %1$s. Please take a moment to leave a review on %2$s. Your positive review will help us improve. Thank you! 😊"
+msgstr ""
+
+#: admin/partials/class-wgs-admin-notices.php:116
+msgid "Ok, you deserve ★★★★★"
+msgstr ""
+
+#: admin/partials/class-wgs-admin-notices.php:117
+msgid "Nope, maybe later"
+msgstr ""
+
+#: admin/partials/class-wgs-admin-notices.php:119
+msgid "Never show again"
+msgstr ""
+
+#: admin/partials/class-wgs-admin-notices.php:163
 msgid "Unauthorized."
 msgstr ""
 
-#: admin/partials/class-wgs-admin-notices.php:210
+#: admin/partials/class-wgs-admin-notices.php:209
 msgid "Authorization failed!"
 msgstr ""
 
-#: admin/partials/class-wgs-admin-notices.php:236
+#: admin/partials/class-wgs-admin-notices.php:235
 msgid "Install"
 msgstr ""
 
-#: admin/partials/class-wgs-admin-notices.php:237
+#: admin/partials/class-wgs-admin-notices.php:236
 msgid "Install Now"
 msgstr ""
 
+#: admin/partials/class-wgs-admin-notices.php:242
 #: admin/partials/class-wgs-admin-notices.php:243
-#: admin/partials/class-wgs-admin-notices.php:244
 #: build/admin/wcgs-dashboard.js:30
-#: src/admin/pages/perProductLayout/LayoutList.jsx:381
+#: src/admin/pages/perProductLayout/LayoutList.jsx:370
 msgid "Activate"
+msgstr ""
+
+#. translators: 1: Smart Swatches plugin link, 2: Reno Product Gallery plugin link.
+#: admin/partials/class-wgs-admin-notices.php:274
+#, php-format
+msgid "Use the %1$s plugin with %2$s to transform dropdowns into <strong>Color, Button, Radio, and Image Swatches</strong>—a perfect match to <strong>boost sales! 🚀</strong>"
+msgstr ""
+
+#: admin/partials/class-wgs-admin-notices.php:288
+msgid "Dismiss this notice."
 msgstr ""
 
 #: includes/class-woo-gallery-slider-product-gallery-video.php:135
@@ -511,7 +556,7 @@ msgstr ""
 #. translators: 1: WooCommerce plugin details link start, 2: link end.
 #: woo-gallery-slider.php:152
 #, php-format
-msgid "You must install and activate %1$sWooCommerce%2$s plugin to make the <strong>Reno Product Gallery</strong> work."
+msgid "You must install and activate the %1$sWooCommerce%2$s plugin for <strong>Reno Product Gallery</strong> to work."
 msgstr ""
 
 #: block/variation-images/build/index.js:6722
@@ -528,20 +573,6 @@ msgstr ""
 
 #: block/variation-images/build/index.js:6873
 msgid "Add Variation Images"
-msgstr ""
-
-#: build/admin/wcgs-dashboard.js:1
-#: build/admin/wcgs-dashboard.js:15
-#: build/admin/wcgs-dashboard.js:16
-#: build/admin/wcgs-dashboard.js:46
-#: build/admin/wcgs-dashboard.js:48
-#: src/admin/constants/tabs.js:11
-#: src/admin/pages/globalSettings/SettingsPanel/index.jsx:24
-#: src/admin/pages/globalSettings/Sidebar/index.jsx:40
-#: src/admin/pages/globalSettings/SplitView/index.jsx:31
-#: src/admin/pages/settings/ImportExportTab.jsx:15
-#: src/admin/pages/settings/ImportExportTab.jsx:85
-msgid "Global Settings"
 msgstr ""
 
 #: build/admin/wcgs-dashboard.js:1
@@ -642,59 +673,59 @@ msgid "Additional CSS & JS"
 msgstr ""
 
 #: build/admin/wcgs-dashboard.js:1
-#: src/admin/store/actions.js:156
+#: src/admin/store/actions.js:144
 msgid "Could not load the dashboard data."
 msgstr ""
 
 #: build/admin/wcgs-dashboard.js:1
-#: src/admin/store/actions.js:188
+#: src/admin/store/actions.js:176
 msgid "Could not clear the gallery cache."
 msgstr ""
 
 #: build/admin/wcgs-dashboard.js:1
-#: src/admin/store/actions.js:367
+#: src/admin/store/actions.js:355
 msgid "Could not load the settings."
 msgstr ""
 
 #: build/admin/wcgs-dashboard.js:1
-#: src/admin/store/actions.js:409
-#: src/admin/store/actions.js:558
+#: src/admin/store/actions.js:397
+#: src/admin/store/actions.js:546
 msgid "Changes saved"
 msgstr ""
 
 #: build/admin/wcgs-dashboard.js:1
-#: src/admin/store/actions.js:417
+#: src/admin/store/actions.js:405
 msgid "Could not save the settings."
 msgstr ""
 
 #: build/admin/wcgs-dashboard.js:1
-#: src/admin/store/actions.js:516
+#: src/admin/store/actions.js:504
 msgid "Could not load the global settings."
 msgstr ""
 
 #: build/admin/wcgs-dashboard.js:1
-#: src/admin/store/actions.js:566
+#: src/admin/store/actions.js:554
 msgid "Could not save the global settings."
 msgstr ""
 
 #: build/admin/wcgs-dashboard.js:1
-#: src/admin/store/actions.js:790
+#: src/admin/store/actions.js:758
 msgid "Could not load the layouts."
 msgstr ""
 
 #: build/admin/wcgs-dashboard.js:1
-#: src/admin/store/actions.js:835
+#: src/admin/store/actions.js:803
 msgid "Could not load the layout."
 msgstr ""
 
 #: build/admin/wcgs-dashboard.js:1
-#: src/admin/store/actions.js:973
+#: src/admin/store/actions.js:956
 msgid "Layout saved as draft"
 msgstr ""
 
 #. translators: %s: number of products.
 #: build/admin/wcgs-dashboard.js:2
-#: src/admin/store/actions.js:979
+#: src/admin/store/actions.js:962
 #, js-format
 msgid "Layout saved · applies to %s product"
 msgid_plural "Layout saved · applies to %s products"
@@ -702,34 +733,22 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: build/admin/wcgs-dashboard.js:2
-#: src/admin/components/Pro/FeaturePopover.jsx:544
-#: src/admin/store/actions.js:765
-msgid "Unlimited per-product layouts"
-msgstr ""
-
-#: build/admin/wcgs-dashboard.js:2
-#: src/admin/components/Pro/FeaturePopover.jsx:548
-#: src/admin/store/actions.js:769
-msgid "Free includes one per-product layout. Pro lets you create and assign as many as you need."
-msgstr ""
-
-#: build/admin/wcgs-dashboard.js:2
-#: src/admin/store/actions.js:998
+#: src/admin/store/actions.js:979
 msgid "Could not save the layout."
 msgstr ""
 
 #: build/admin/wcgs-dashboard.js:2
-#: src/admin/store/actions.js:1052
+#: src/admin/store/actions.js:1032
 msgid "Could not delete the layout."
 msgstr ""
 
 #: build/admin/wcgs-dashboard.js:2
-#: src/admin/store/actions.js:1087
+#: src/admin/store/actions.js:1067
 msgid "Could not update the layouts."
 msgstr ""
 
 #: build/admin/wcgs-dashboard.js:2
-#: src/admin/store/actions.js:1116
+#: src/admin/store/actions.js:1096
 msgid "Could not save the order."
 msgstr ""
 
@@ -751,7 +770,7 @@ msgstr ""
 
 #: build/admin/wcgs-dashboard.js:2
 #: src/admin/components/Pro/blocks.jsx:73
-#: src/admin/components/Pro/FeaturePopover.jsx:202
+#: src/admin/components/Pro/FeaturePopover.jsx:200
 #: src/admin/components/Pro/shared.jsx:181
 msgid "Upgrade to Pro"
 msgstr ""
@@ -836,7 +855,7 @@ msgstr ""
 #: build/admin/wcgs-dashboard.js:2
 #: build/admin/wcgs-dashboard.js:4
 #: src/admin/components/IconPicker/index.jsx:113
-#: src/admin/components/Pro/FeaturePopover.jsx:532
+#: src/admin/components/Pro/FeaturePopover.jsx:517
 msgid "Available in Reno Product Gallery Pro."
 msgstr ""
 
@@ -1900,6 +1919,7 @@ msgid "Video icon position & size"
 msgstr ""
 
 #: build/admin/wcgs-dashboard.js:15
+#: src/admin/pages/globalSettings/SettingsPanel/sections/ShopVideo.jsx:22
 #: src/admin/pages/globalSettings/SettingsPanel/sections/Video.jsx:60
 msgid "Autoplay & loop"
 msgstr ""
@@ -2557,7 +2577,7 @@ msgstr ""
 
 #: build/admin/wcgs-dashboard.js:15
 #: src/admin/pages/globalSettings/SettingsPanel/sections/ShopVideo.jsx:11
-msgid "Videos on the Shop Page"
+msgid "Videos on the Shop page"
 msgstr ""
 
 #: build/admin/wcgs-dashboard.js:15
@@ -2576,13 +2596,8 @@ msgid "10+ play icon styles"
 msgstr ""
 
 #: build/admin/wcgs-dashboard.js:15
-#: src/admin/pages/globalSettings/SettingsPanel/sections/ShopVideo.jsx:22
-msgid "Autoplay and loop"
-msgstr ""
-
-#: build/admin/wcgs-dashboard.js:15
 #: src/admin/pages/globalSettings/SettingsPanel/sections/ShopVideo.jsx:23
-msgid "Mobile-optimised playback"
+msgid "Mobile-optimized playback"
 msgstr ""
 
 #: build/admin/wcgs-dashboard.js:15
@@ -2767,7 +2782,7 @@ msgstr ""
 #: build/admin/wcgs-dashboard.js:41
 #: build/admin/wcgs-dashboard.js:52
 #: src/admin/pages/globalSettings/index.jsx:45
-#: src/admin/pages/perProductLayout/LayoutEditor.jsx:101
+#: src/admin/pages/perProductLayout/LayoutEditor.jsx:98
 #: src/admin/pages/settings/index.jsx:226
 msgid "Save your changes?"
 msgstr ""
@@ -2784,7 +2799,7 @@ msgstr ""
 #: build/admin/wcgs-dashboard.js:43
 #: build/admin/wcgs-dashboard.js:52
 #: src/admin/pages/globalSettings/index.jsx:57
-#: src/admin/pages/perProductLayout/LayoutEditor.jsx:113
+#: src/admin/pages/perProductLayout/LayoutEditor.jsx:110
 #: src/admin/pages/settings/index.jsx:82
 #, js-format
 msgid "%d unsaved change"
@@ -2796,7 +2811,7 @@ msgstr[1] ""
 #: build/admin/wcgs-dashboard.js:43
 #: build/admin/wcgs-dashboard.js:53
 #: src/admin/pages/globalSettings/index.jsx:66
-#: src/admin/pages/perProductLayout/LayoutEditor.jsx:122
+#: src/admin/pages/perProductLayout/LayoutEditor.jsx:119
 #: src/admin/pages/settings/index.jsx:238
 msgid "Save & Leave"
 msgstr ""
@@ -2805,7 +2820,7 @@ msgstr ""
 #: build/admin/wcgs-dashboard.js:43
 #: build/admin/wcgs-dashboard.js:53
 #: src/admin/pages/globalSettings/index.jsx:70
-#: src/admin/pages/perProductLayout/LayoutEditor.jsx:126
+#: src/admin/pages/perProductLayout/LayoutEditor.jsx:123
 #: src/admin/pages/settings/index.jsx:242
 msgid "Discard"
 msgstr ""
@@ -2828,7 +2843,7 @@ msgstr ""
 #: build/admin/wcgs-dashboard.js:23
 #: build/admin/wcgs-dashboard.js:29
 #: src/admin/pages/perProductLayout/EmptyState.jsx:71
-#: src/admin/pages/perProductLayout/LayoutList.jsx:305
+#: src/admin/pages/perProductLayout/LayoutList.jsx:295
 msgid "Create New Layout"
 msgstr ""
 
@@ -2946,65 +2961,65 @@ msgstr ""
 #: build/admin/wcgs-dashboard.js:26
 #: build/admin/wcgs-dashboard.js:30
 #: build/admin/wcgs-dashboard.js:46
-#: src/admin/pages/perProductLayout/LayoutList.jsx:409
+#: src/admin/pages/perProductLayout/LayoutList.jsx:398
 #: src/admin/pages/perProductLayout/LayoutRow.jsx:325
-#: src/admin/pages/settings/ImportExportTab.jsx:159
+#: src/admin/pages/settings/ImportExportTab.jsx:158
 msgid "Export"
 msgstr ""
 
 #: build/admin/wcgs-dashboard.js:26
 #: build/admin/wcgs-dashboard.js:30
 #: build/admin/wcgs-dashboard.js:32
-#: src/admin/pages/perProductLayout/LayoutList.jsx:420
-#: src/admin/pages/perProductLayout/LayoutList.jsx:612
+#: src/admin/pages/perProductLayout/LayoutList.jsx:409
+#: src/admin/pages/perProductLayout/LayoutList.jsx:601
 #: src/admin/pages/perProductLayout/LayoutRow.jsx:334
 msgid "Delete"
 msgstr ""
 
 #: build/admin/wcgs-dashboard.js:26
-#: src/admin/pages/perProductLayout/LayoutList.jsx:52
+#: src/admin/pages/perProductLayout/LayoutList.jsx:46
 msgid "Create Unlimited Per-Product Layouts"
 msgstr ""
 
 #: build/admin/wcgs-dashboard.js:26
-#: src/admin/pages/perProductLayout/LayoutList.jsx:59
+#: src/admin/pages/perProductLayout/LayoutList.jsx:53
 msgid "Free includes one per-product layout. Upgrade to give every product and category its own gallery."
 msgstr ""
 
 #: build/admin/wcgs-dashboard.js:26
-#: src/admin/pages/perProductLayout/LayoutList.jsx:66
+#: src/admin/pages/perProductLayout/LayoutList.jsx:60
 msgid "Unlimited layouts"
 msgstr ""
 
 #: build/admin/wcgs-dashboard.js:26
-#: src/admin/pages/perProductLayout/LayoutList.jsx:67
+#: src/admin/pages/perProductLayout/LayoutList.jsx:61
 msgid "Assign to any product or category"
 msgstr ""
 
 #: build/admin/wcgs-dashboard.js:26
-#: src/admin/pages/perProductLayout/LayoutList.jsx:71
+#: src/admin/pages/perProductLayout/LayoutList.jsx:65
 msgid "Duplicate & bulk actions"
 msgstr ""
 
 #. translators: %s: file name.
 #: build/admin/wcgs-dashboard.js:27
 #: build/admin/wcgs-dashboard.js:47
-#: src/admin/pages/perProductLayout/LayoutList.jsx:183
-#: src/admin/pages/settings/ImportExportTab.jsx:141
+#: src/admin/pages/perProductLayout/LayoutList.jsx:176
+#: src/admin/pages/settings/ImportExportTab.jsx:140
 #, js-format
 msgid "Downloaded %s"
 msgstr ""
 
 #: build/admin/wcgs-dashboard.js:27
 #: build/admin/wcgs-dashboard.js:47
-#: src/admin/pages/perProductLayout/LayoutList.jsx:192
-#: src/admin/pages/settings/ImportExportTab.jsx:150
+#: src/admin/pages/perProductLayout/LayoutList.jsx:185
+#: src/admin/pages/settings/ImportExportTab.jsx:149
 msgid "Export failed."
 msgstr ""
 
 #. translators: %d: number of layouts.
 #: build/admin/wcgs-dashboard.js:28
-#: src/admin/pages/perProductLayout/LayoutList.jsx:259
+#: src/admin/pages/perProductLayout/LayoutList.jsx:250
 #, js-format
 msgid "%d layout"
 msgid_plural "%d layouts"
@@ -3013,7 +3028,7 @@ msgstr[1] ""
 
 #. translators: %d: number of active layouts.
 #: build/admin/wcgs-dashboard.js:29
-#: src/admin/pages/perProductLayout/LayoutList.jsx:268
+#: src/admin/pages/perProductLayout/LayoutList.jsx:259
 #, js-format
 msgid "%d active"
 msgid_plural "%d active"
@@ -3021,30 +3036,30 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: build/admin/wcgs-dashboard.js:29
-#: src/admin/pages/perProductLayout/LayoutList.jsx:289
+#: src/admin/pages/perProductLayout/LayoutList.jsx:280
 msgid "Custom galleries for specific products and categories."
 msgstr ""
 
 #: build/admin/wcgs-dashboard.js:29
-#: src/admin/pages/perProductLayout/LayoutList.jsx:298
-#: src/admin/pages/perProductLayout/LayoutList.jsx:343
+#: src/admin/pages/perProductLayout/LayoutList.jsx:289
+#: src/admin/pages/perProductLayout/LayoutList.jsx:333
 msgid "Free includes one per-product layout"
 msgstr ""
 
 #: build/admin/wcgs-dashboard.js:29
-#: src/admin/pages/perProductLayout/LayoutList.jsx:329
+#: src/admin/pages/perProductLayout/LayoutList.jsx:319
 msgid "Search layouts…"
 msgstr ""
 
 #: build/admin/wcgs-dashboard.js:29
-#: src/admin/pages/perProductLayout/LayoutList.jsx:333
+#: src/admin/pages/perProductLayout/LayoutList.jsx:323
 msgid "Search layouts"
 msgstr ""
 
 #: build/admin/wcgs-dashboard.js:29
 #: build/admin/wcgs-dashboard.js:49
-#: src/admin/pages/perProductLayout/LayoutList.jsx:352
-#: src/admin/pages/settings/ImportExportTab.jsx:353
+#: src/admin/pages/perProductLayout/LayoutList.jsx:341
+#: src/admin/pages/settings/ImportExportTab.jsx:343
 msgid "Import"
 msgstr ""
 
@@ -3055,7 +3070,7 @@ msgstr ""
 #: build/admin/wcgs-dashboard.js:39
 #: build/admin/wcgs-dashboard.js:54
 #: src/admin/pages/perProductLayout/AssignDrawer.jsx:838
-#: src/admin/pages/perProductLayout/LayoutList.jsx:367
+#: src/admin/pages/perProductLayout/LayoutList.jsx:356
 #: src/admin/pages/wizard/PluginsStep.jsx:75
 #, js-format
 msgid "%d selected"
@@ -3064,66 +3079,66 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: build/admin/wcgs-dashboard.js:30
-#: src/admin/pages/perProductLayout/LayoutList.jsx:394
+#: src/admin/pages/perProductLayout/LayoutList.jsx:383
 msgid "Deactivate"
 msgstr ""
 
 #: build/admin/wcgs-dashboard.js:30
-#: src/admin/pages/perProductLayout/LayoutList.jsx:428
+#: src/admin/pages/perProductLayout/LayoutList.jsx:417
 msgid "Clear Selection"
 msgstr ""
 
 #: build/admin/wcgs-dashboard.js:30
 #: build/admin/wcgs-dashboard.js:55
-#: src/admin/pages/perProductLayout/LayoutList.jsx:448
-#: src/admin/pages/perProductLayout/LayoutList.jsx:452
+#: src/admin/pages/perProductLayout/LayoutList.jsx:437
+#: src/admin/pages/perProductLayout/LayoutList.jsx:441
 #: src/admin/pages/wizard/PluginsStep.jsx:128
 msgid "Select all"
 msgstr ""
 
 #: build/admin/wcgs-dashboard.js:30
-#: src/admin/pages/perProductLayout/LayoutList.jsx:482
+#: src/admin/pages/perProductLayout/LayoutList.jsx:471
 msgid "Assigned To"
 msgstr ""
 
 #: build/admin/wcgs-dashboard.js:30
 #: build/admin/wcgs-dashboard.js:32
 #: src/admin/pages/perProductLayout/AssignDrawer.jsx:37
-#: src/admin/pages/perProductLayout/LayoutList.jsx:488
+#: src/admin/pages/perProductLayout/LayoutList.jsx:477
 msgid "Products"
 msgstr ""
 
 #: build/admin/wcgs-dashboard.js:30
-#: src/admin/pages/perProductLayout/LayoutList.jsx:494
+#: src/admin/pages/perProductLayout/LayoutList.jsx:483
 msgid "Status"
 msgstr ""
 
 #: build/admin/wcgs-dashboard.js:30
-#: src/admin/pages/perProductLayout/LayoutList.jsx:497
+#: src/admin/pages/perProductLayout/LayoutList.jsx:486
 msgid "Updated"
 msgstr ""
 
 #. translators: %s: search text.
 #: build/admin/wcgs-dashboard.js:31
-#: src/admin/pages/perProductLayout/LayoutList.jsx:572
+#: src/admin/pages/perProductLayout/LayoutList.jsx:561
 #, js-format
 msgid "No layouts match “%s”."
 msgstr ""
 
 #: build/admin/wcgs-dashboard.js:31
-#: src/admin/pages/perProductLayout/LayoutList.jsx:595
+#: src/admin/pages/perProductLayout/LayoutList.jsx:584
 msgid "Delete this layout?"
 msgstr ""
 
 #. translators: %d: number of layouts.
 #: build/admin/wcgs-dashboard.js:32
-#: src/admin/pages/perProductLayout/LayoutList.jsx:601
+#: src/admin/pages/perProductLayout/LayoutList.jsx:590
 #, js-format
 msgid "Delete %d layouts?"
 msgstr ""
 
 #: build/admin/wcgs-dashboard.js:32
-#: src/admin/pages/perProductLayout/LayoutList.jsx:608
+#: src/admin/pages/perProductLayout/LayoutList.jsx:597
 msgid "Products using it go back to your Global Settings. The layout is moved to the trash."
 msgstr ""
 
@@ -3243,7 +3258,7 @@ msgstr ""
 
 #. translators: %s: "3 unsaved changes".
 #: build/admin/wcgs-dashboard.js:42
-#: src/admin/pages/perProductLayout/LayoutEditor.jsx:107
+#: src/admin/pages/perProductLayout/LayoutEditor.jsx:104
 #, js-format
 msgid "You have %s in this layout. Save them before leaving, or discard them."
 msgstr ""
@@ -3430,56 +3445,56 @@ msgid "Run Again"
 msgstr ""
 
 #: build/admin/wcgs-dashboard.js:46
-#: src/admin/pages/settings/ImportExportTab.jsx:19
+#: src/admin/pages/settings/ImportExportTab.jsx:18
 msgid "All Product Layouts"
 msgstr ""
 
 #: build/admin/wcgs-dashboard.js:46
-#: src/admin/pages/settings/ImportExportTab.jsx:23
+#: src/admin/pages/settings/ImportExportTab.jsx:22
 msgid "Specific Product Layouts"
 msgstr ""
 
 #: build/admin/wcgs-dashboard.js:46
-#: src/admin/pages/settings/ImportExportTab.jsx:162
-#: src/admin/pages/settings/ImportExportTab.jsx:180
+#: src/admin/pages/settings/ImportExportTab.jsx:161
+#: src/admin/pages/settings/ImportExportTab.jsx:179
 msgid "What to Export"
 msgstr ""
 
 #: build/admin/wcgs-dashboard.js:46
-#: src/admin/pages/settings/ImportExportTab.jsx:166
+#: src/admin/pages/settings/ImportExportTab.jsx:165
 msgid "Choose which parts of your setup go into the file. Product media like videos stay with each product and aren’t exported."
 msgstr ""
 
 #: build/admin/wcgs-dashboard.js:46
-#: src/admin/pages/settings/ImportExportTab.jsx:195
+#: src/admin/pages/settings/ImportExportTab.jsx:194
 msgid "Select layouts"
 msgstr ""
 
 #: build/admin/wcgs-dashboard.js:46
-#: src/admin/pages/settings/ImportExportTab.jsx:202
+#: src/admin/pages/settings/ImportExportTab.jsx:201
 msgid "There are no layouts yet."
 msgstr ""
 
 #: build/admin/wcgs-dashboard.js:47
-#: src/admin/pages/settings/ImportExportTab.jsx:224
+#: src/admin/pages/settings/ImportExportTab.jsx:223
 msgid "Export as JSON"
 msgstr ""
 
 #. translators: %d: number of layouts in the file.
 #: build/admin/wcgs-dashboard.js:48
-#: src/admin/pages/settings/ImportExportTab.jsx:69
+#: src/admin/pages/settings/ImportExportTab.jsx:68
 #, js-format
 msgid "1 new (the first of %d, the free version includes one layout)"
 msgstr ""
 
 #: build/admin/wcgs-dashboard.js:48
-#: src/admin/pages/settings/ImportExportTab.jsx:75
+#: src/admin/pages/settings/ImportExportTab.jsx:74
 msgid "1 new"
 msgstr ""
 
 #. translators: %d: number of settings.
 #: build/admin/wcgs-dashboard.js:49
-#: src/admin/pages/settings/ImportExportTab.jsx:91
+#: src/admin/pages/settings/ImportExportTab.jsx:90
 #, js-format
 msgid "%d setting updated"
 msgid_plural "%d settings updated"
@@ -3487,72 +3502,72 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: build/admin/wcgs-dashboard.js:49
-#: src/admin/pages/settings/ImportExportTab.jsx:300
+#: src/admin/pages/settings/ImportExportTab.jsx:294
 msgid "The file could not be read."
 msgstr ""
 
 #: build/admin/wcgs-dashboard.js:49
-#: src/admin/pages/settings/ImportExportTab.jsx:356
+#: src/admin/pages/settings/ImportExportTab.jsx:346
 msgid "Import File"
 msgstr ""
 
 #: build/admin/wcgs-dashboard.js:49
-#: src/admin/pages/settings/ImportExportTab.jsx:357
+#: src/admin/pages/settings/ImportExportTab.jsx:347
 msgid "Use a .json file exported from Reno Product Gallery. You’ll see what changes before anything is imported."
 msgstr ""
 
 #. translators: %d: file size in bytes.
 #: build/admin/wcgs-dashboard.js:50
-#: src/admin/pages/settings/ImportExportTab.jsx:34
+#: src/admin/pages/settings/ImportExportTab.jsx:33
 #, js-format
 msgid "%d B"
 msgstr ""
 
 #. translators: %s: file size in kilobytes.
 #: build/admin/wcgs-dashboard.js:51
-#: src/admin/pages/settings/ImportExportTab.jsx:39
+#: src/admin/pages/settings/ImportExportTab.jsx:38
 #, js-format
 msgid "%s KB"
 msgstr ""
 
 #: build/admin/wcgs-dashboard.js:51
-#: src/admin/pages/settings/ImportExportTab.jsx:393
-#: src/admin/pages/settings/ImportExportTab.jsx:397
+#: src/admin/pages/settings/ImportExportTab.jsx:383
+#: src/admin/pages/settings/ImportExportTab.jsx:387
 msgid "Remove file"
 msgstr ""
 
 #: build/admin/wcgs-dashboard.js:51
-#: src/admin/pages/settings/ImportExportTab.jsx:433
+#: src/admin/pages/settings/ImportExportTab.jsx:423
 msgid "Drop a .json file here or"
 msgstr ""
 
 #: build/admin/wcgs-dashboard.js:51
-#: src/admin/pages/settings/ImportExportTab.jsx:438
+#: src/admin/pages/settings/ImportExportTab.jsx:428
 msgid "browse"
 msgstr ""
 
 #: build/admin/wcgs-dashboard.js:51
-#: src/admin/pages/settings/ImportExportTab.jsx:445
+#: src/admin/pages/settings/ImportExportTab.jsx:435
 msgid "Only files exported from Reno Product Gallery"
 msgstr ""
 
 #: build/admin/wcgs-dashboard.js:51
-#: src/admin/pages/settings/ImportExportTab.jsx:462
+#: src/admin/pages/settings/ImportExportTab.jsx:452
 msgid "What Will Change"
 msgstr ""
 
 #: build/admin/wcgs-dashboard.js:51
-#: src/admin/pages/settings/ImportExportTab.jsx:466
+#: src/admin/pages/settings/ImportExportTab.jsx:456
 msgid "A preview of the file’s contents. Nothing changes until you click Import."
 msgstr ""
 
 #: build/admin/wcgs-dashboard.js:51
-#: src/admin/pages/settings/ImportExportTab.jsx:338
+#: src/admin/pages/settings/ImportExportTab.jsx:332
 msgid "Import failed."
 msgstr ""
 
 #: build/admin/wcgs-dashboard.js:51
-#: src/admin/pages/settings/ImportExportTab.jsx:494
+#: src/admin/pages/settings/ImportExportTab.jsx:484
 msgid "Import Settings"
 msgstr ""
 

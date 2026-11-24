@@ -25,9 +25,10 @@ const linkTab = ( link ) => {
 
 /**
  * Tie the WordPress admin menu to the header tabs: the Product Gallery
- * submenus (Dashboard, Per-Product Layouts, Settings) all link to this page,
- * so mark the open tab's item as current, and switch tabs in place when one
- * is clicked (asking first about unsaved changes, like the header tabs).
+ * submenus (Global Settings, Per-Product Layouts, Settings, Variation
+ * Swatches) all link to this page, so mark the open page's item as current,
+ * and switch pages in place when one is clicked (asking first about unsaved
+ * changes, like the header tabs).
  */
 const useAdminMenu = () => {
 	const activeTab = useSelect(

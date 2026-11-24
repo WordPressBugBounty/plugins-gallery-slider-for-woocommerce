@@ -2,10 +2,10 @@
 Contributors: shapedplugin, rubel_miah, khalilu, shamimmiashuhagh
 Tags: woocommerce product gallery carousel, woocommerce product gallery slider, product image zoom, additional variation images gallery, product featured video
 Requires at least: 6.6
-Tested up to: 7.1
+Tested up to: 7.2
 WC requires at least: 4.5
-WC tested up to: 11.2.2
-Stable tag: 4.0.0
+WC tested up to: 11.3
+Stable tag: 4.0.1
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -407,6 +407,19 @@ Yes, the plugin is compatible with the most popular WooCommerce themes. We’re 
 
 == Changelog ==
 
+
+= Version 4.0.1 – Nov 24, 2026 =
+* New: Japanese, German, Spanish, French, Italian, and Dutch translations, so the dashboard, admin notices, and product gallery appear in your site or profile language.
+* Improved: Dashboard submenu is now called Global Settings, so it's clear where to manage options that apply across your store.
+* Improved: Save and Save as Draft now keep the per-product layout editor open on the saved layout, so you can keep editing without going back to the list.
+* Improved: Per-Product Layouts tutorial video now shows the latest guide to help you set up custom layouts faster.
+* Improved: Clearer wording in admin notices and the dashboard, so settings and messages are easier to understand.
+* Fixed: Dashboard header now stays in place when the admin menu is taller than the window, so it's always easy to reach.
+* Fixed: Removed a warning that was logged on every WooCommerce admin page load with WooCommerce 11.0 and later, keeping your error logs clean.
+* Fixed: Removed an empty gap under short product galleries on phones, most noticeable with the Left and Right Thumbnails layouts.
+* Updated: Language (.pot) file, so translations stay up to date.
+* Tested: WordPress 7.2 compatibility.
+* Tested: WooCommerce 11.3 compatibility.
 
 = Version 4.0.0 – Nov 05, 2026 =
 * New: Redesigned dashboard with a live preview of your product page, so you see every change before you save.

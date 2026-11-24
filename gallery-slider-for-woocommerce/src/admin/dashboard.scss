@@ -18,9 +18,18 @@
 		text-decoration: none;
 	}
 
-	// Full-height app: header on top, split view fills the rest.
+	// Full-height app: header on top, split view fills the rest. Pinned to
+	// the viewport, beside the admin menu, as the block editor's skeleton:
+	// when the admin menu is taller than the window, WordPress lets the page
+	// scroll, and a wheel over the menu or the header scrolled the dashboard's
+	// header under the admin bar. The `left` values follow `#wpcontent`'s
+	// margin in wp-admin/css/common.css and admin-menu.css.
 	.wcgs-admin-dashboard {
-		height: calc(100vh - 32px);
+		position: fixed;
+		top: 32px;
+		right: 0;
+		bottom: 0;
+		left: 160px;
 		display: flex;
 		flex-direction: column;
 		overflow: hidden;
@@ -99,10 +108,28 @@
 
 	@media (max-width: 782px) {
 		margin-left: -10px;
+	}
+}
 
-		.wcgs-admin-dashboard {
-			height: calc(100vh - 46px);
-		}
+.folded .wcgs-admin-dashboard-wrapper .wcgs-admin-dashboard {
+	left: 36px;
+}
+
+@media only screen and (max-width: 960px) {
+
+	.auto-fold .wcgs-admin-dashboard-wrapper .wcgs-admin-dashboard {
+		left: 36px;
+	}
+}
+
+@media screen and (max-width: 782px) {
+
+	.wcgs-admin-dashboard-wrapper .wcgs-admin-dashboard {
+		top: 46px;
+	}
+
+	.auto-fold .wcgs-admin-dashboard-wrapper .wcgs-admin-dashboard {
+		left: 0;
 	}
 }
 

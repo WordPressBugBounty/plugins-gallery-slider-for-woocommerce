@@ -41,11 +41,18 @@ class WCGS_Variation_Image_Block_Editor {
 	 * Registers the custom variation images block for the product block editor.
 	 */
 	public function register_variation_images_block() {
-		if ( isset( $_GET['page'] ) && 'wc-admin' === $_GET['page'] ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-			BlockRegistry::get_instance()->register_block_type_from_metadata(
-				WOO_GALLERY_SLIDER_PATH . 'block/variation-images/build'
-			);
+		if ( ! isset( $_GET['page'] ) || 'wc-admin' !== $_GET['page'] ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			return;
 		}
+
+		// WooCommerce 11.0 removed the product block editor; BlockRegistry is only a logging shim there.
+		if ( ! class_exists( FeaturesUtil::class ) || ! class_exists( BlockRegistry::class ) || ! FeaturesUtil::feature_is_enabled( 'product_block_editor' ) ) {
+			return;
+		}
+
+		BlockRegistry::get_instance()->register_block_type_from_metadata(
+			WOO_GALLERY_SLIDER_PATH . 'block/variation-images/build'
+		);
 	}
 
 	/**

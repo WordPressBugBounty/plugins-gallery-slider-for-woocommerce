@@ -8,8 +8,8 @@
  *
  * Plugin Name:       Reno Product Gallery (formerly WooGallery)
  * Plugin URI:        https://renoproductgallery.com/?ref=143
- * Description:       Reno Product Gallery plugin allows you to insert additional images for each variation to let visitors see different images when product variations are switched. Increase your sales by transforming the WooCommerce default product gallery instantly to a beautiful thumbnails gallery slider on a single product page.
- * Version:           4.0.0
+ * Description:       Reno Product Gallery plugin allows you to insert additional images for each variation to let visitors see different images when product variations are switched. Increase your sales by transforming the WooCommerce default product gallery instantly to a beautiful thumbnail gallery slider on a single product page.
+ * Version:           4.0.1
  * Author:            Reno Product Gallery Team, ShapedPlugin LLC
  * Author URI:        https://renoproductgallery.com/
  * License: GPLv3
@@ -18,7 +18,7 @@
  * Requires PHP: 7.0
  * Requires Plugins: woocommerce
  * WC requires at least: 4.5
- * WC tested up to: 11.2.2
+ * WC tested up to: 11.3
  * Text Domain:       gallery-slider-for-woocommerce
  * Domain Path:       /languages
  */
@@ -31,7 +31,7 @@ if ( ! defined( 'WPINC' ) ) {
 /**
  * Currently plugin version.
  */
-define( 'WOO_GALLERY_SLIDER_VERSION', '4.0.0' );
+define( 'WOO_GALLERY_SLIDER_VERSION', '4.0.1' );
 define( 'WOO_GALLERY_SLIDER_FILE', __FILE__ );
 define( 'WOO_GALLERY_SLIDER_PATH', plugin_dir_path( __FILE__ ) );
 define( 'WOO_GALLERY_SLIDER_URL', plugin_dir_url( __FILE__ ) );
@@ -149,7 +149,7 @@ function wcgs_wc_admin_notice() {
 		);
 		$outline = '<div class="error"><p>' . sprintf(
 			/* translators: 1: WooCommerce plugin details link start, 2: link end. */
-			__( 'You must install and activate %1$sWooCommerce%2$s plugin to make the <strong>Reno Product Gallery</strong> work.', 'gallery-slider-for-woocommerce' ),
+			__( 'You must install and activate the %1$sWooCommerce%2$s plugin for <strong>Reno Product Gallery</strong> to work.', 'gallery-slider-for-woocommerce' ),
 			'<a class="thickbox open-plugin-details-modal" href="' . esc_url( $link ) . '"><strong>',
 			'</strong></a>'
 		) . '</p></div>';

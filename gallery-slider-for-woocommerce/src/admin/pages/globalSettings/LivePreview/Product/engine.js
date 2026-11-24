@@ -596,6 +596,11 @@ const createGalleryEngine = ( {
 			slider.style.maxWidth = `${ width }px`;
 			slider.style.width = `${ width }px`;
 		}
+		// A running slider keeps its slides at the old width until it updates:
+		// after a device switch the images would be measured at that width
+		// and the slider would come out too tall (an empty band under the
+		// image) or too short. On the store the page reloads on resize instead.
+		mainSwiper?.update();
 		const maxHeight = getMaxImageHeight();
 		const targets = find( '.wcgs-carousel .spswiper-slide' ).concat(
 			carousel() ? [ carousel() ] : []
@@ -617,7 +622,10 @@ const createGalleryEngine = ( {
 		} );
 	};
 
-	const calculateGalleryHeights = () => {
+	// The thumbnail column and gap from the gallery's current width, read at
+	// each pass: the delayed pass below may run after a device switch has
+	// changed that width, and the old values would narrow the slider.
+	const layoutVerticalGallery = () => {
 		const thumbCount = find(
 			'.gallery-navigation-carousel .wcgs-thumb'
 		).length;
@@ -629,6 +637,12 @@ const createGalleryEngine = ( {
 			settings.thumbnails_sliders_space?.height !== undefined
 				? parseInt( settings.thumbnails_sliders_space.height, 10 )
 				: 6;
+		handleVerticalLayout( thumbCount, thumbWidth, verticalGap );
+	};
+
+	const calculateGalleryHeights = () => {
+		const parentWidth = gallery.parentElement.clientWidth;
+		galleryWidth = parentWidth > galleryWidth ? galleryWidth : parentWidth;
 		if (
 			[ 'horizontal', 'horizontal_top' ].includes(
 				settings.gallery_layout
@@ -638,12 +652,8 @@ const createGalleryEngine = ( {
 		} else if ( 'hide_thumb' === settings.gallery_layout ) {
 			carousel().style.width = `${ galleryWidth }px`;
 		} else {
-			handleVerticalLayout( thumbCount, thumbWidth, verticalGap );
-			later(
-				() =>
-					handleVerticalLayout( thumbCount, thumbWidth, verticalGap ),
-				600
-			);
+			layoutVerticalGallery();
+			later( layoutVerticalGallery, 600 );
 		}
 	};
 

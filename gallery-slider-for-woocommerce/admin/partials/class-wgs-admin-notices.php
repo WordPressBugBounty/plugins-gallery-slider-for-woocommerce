@@ -109,15 +109,14 @@ class Woo_Gallery_Slider_Admin_Notices {
 				<img src="<?php echo esc_url( 'https://ps.w.org/gallery-slider-for-woocommerce/assets/icon-256x256.gif' ); ?>" alt="Reno Product Gallery">
 			</div>
 			<div class="sp-woogs-notice-text">
-				<h3>Enjoying <strong>Reno Product Gallery</strong>?</h3>
-				<p>We hope you had a wonderful experience using <strong>Reno Product Gallery</strong>. Please take a moment to leave a review on <a href="https://wordpress.org/support/plugin/gallery-slider-for-woocommerce/reviews/" target="_blank"><strong>WordPress.org</strong></a>.
-				Your positive review will help us improve. Thank you! 😊</p>
+				<h3><?php /* translators: %s: plugin name. */ echo wp_kses_post( sprintf( esc_html__( 'Enjoying %s?', 'gallery-slider-for-woocommerce' ), '<strong>Reno Product Gallery</strong>' ) ); ?></h3>
+				<p><?php /* translators: 1: plugin name, 2: WordPress.org reviews link. */ echo wp_kses_post( sprintf( esc_html__( 'We hope you had a wonderful experience using %1$s. Please take a moment to leave a review on %2$s. Your positive review will help us improve. Thank you! 😊', 'gallery-slider-for-woocommerce' ), '<strong>Reno Product Gallery</strong>', '<a href="https://wordpress.org/support/plugin/gallery-slider-for-woocommerce/reviews/" target="_blank"><strong>WordPress.org</strong></a>' ) ); ?></p>
 
 				<p class="sp-woogs-review-actions">
-					<a href="https://wordpress.org/support/plugin/gallery-slider-for-woocommerce/reviews/" target="_blank" class="button button-primary notice-dismissed rate-woo-gallery-slider">Ok, you deserve ★★★★★</a>
-					<a href="#" class="notice-dismissed remind-me-later"><span class="dashicons dashicons-clock"></span>Nope, maybe later
+					<a href="https://wordpress.org/support/plugin/gallery-slider-for-woocommerce/reviews/" target="_blank" class="button button-primary notice-dismissed rate-woo-gallery-slider"><?php esc_html_e( 'Ok, you deserve ★★★★★', 'gallery-slider-for-woocommerce' ); ?></a>
+					<a href="#" class="notice-dismissed remind-me-later"><span class="dashicons dashicons-clock"></span><?php esc_html_e( 'Nope, maybe later', 'gallery-slider-for-woocommerce' ); ?>
 					</a>
-					<a href="#" class="notice-dismissed never-show-again"><span class="dashicons dashicons-dismiss"></span>Never show again</a>
+					<a href="#" class="notice-dismissed never-show-again"><span class="dashicons dashicons-dismiss"></span><?php esc_html_e( 'Never show again', 'gallery-slider-for-woocommerce' ); ?></a>
 				</p>
 			</div>
 		</div>
@@ -270,17 +269,23 @@ class Woo_Gallery_Slider_Admin_Notices {
 				)
 			);
 			$nonce         = wp_create_nonce( 'smart-swatches-notice' );
+			$message       = sprintf(
+				/* translators: 1: Smart Swatches plugin link, 2: Reno Product Gallery plugin link. */
+				__( 'Use the %1$s plugin with %2$s to transform dropdowns into <strong>Color, Button, Radio, and Image Swatches</strong>—a perfect match to <strong>boost sales! 🚀</strong>', 'gallery-slider-for-woocommerce' ),
+				'<a href="' . $popup_url . '" class="thickbox open-plugin-details-modal"><strong>Smart Swatches</strong></a>',
+				'<a href="' . $popup_woo_url . '" class="thickbox open-plugin-details-modal"> <strong> Reno Product Gallery</strong></a>'
+			);
 			printf(
 				'<div class="smart-swatches-notice  is-dismissible" data-nonce="%7$s"><img src="%1$s" />
 			<div class="smart-swatches-notice-text">
 				<div class="smart-swatches-notice-content">
-				Use the <a href="%2$s" class="thickbox open-plugin-details-modal"><strong>Smart Swatches</strong></a> plugin with <a href="%8$s" class="thickbox open-plugin-details-modal"> <strong> Reno Product Gallery</strong></a> to transform dropdowns into <strong> Color, Button, Radio, and Image Swatches</strong>—A Perfect match to <strong> Boost Sales! 🚀 </strong>
+				%9$s
 				</div>
 				<div class="smart-swatches-notice-action">
 					<a href="%3$s" rel="noopener" class="smart-swatches-activate-btn">%5$s</a>
 				</div>
 			</div>
-			<button type="button" class="notice-dismiss"><span class="screen-reader-text">Dismiss this notice.</span></button></div>', esc_url( $icon ), esc_url( $popup_url ), esc_url( $install_url ), esc_html( $text ), esc_html( $button_text ), $arrow, $nonce, esc_url( $popup_woo_url ) ); // phpcs:ignore
+			<button type="button" class="notice-dismiss"><span class="screen-reader-text">%10$s</span></button></div>', esc_url( $icon ), esc_url( $popup_url ), esc_url( $install_url ), esc_html( $text ), esc_html( $button_text ), $arrow, $nonce, esc_url( $popup_woo_url ), wp_kses_post( $message ), esc_html__( 'Dismiss this notice.', 'gallery-slider-for-woocommerce' ) ); // phpcs:ignore
 			?>
 			<script type="text/javascript">
 			jQuery( function ( $ ) {

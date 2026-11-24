@@ -6,7 +6,7 @@ import VideoModal from './VideoModal';
 
 // "How to Create Custom Gallery Layouts for Specific Products and
 // Categories" on the ShapedPlugin YouTube channel.
-const LAYOUTS_VIDEO_ID = 'KyMQLePpPTc';
+const LAYOUTS_VIDEO_ID = 'I76upn-3zwE';
 
 const PlayIcon = () => (
 	<svg

@@ -9,7 +9,7 @@ const ShopVideo = () => (
 	<UpsellCard
 		visual="shopvideo"
 		title={ __(
-			'Videos on the Shop Page',
+			'Videos on the Shop page',
 			'gallery-slider-for-woocommerce'
 		) }
 		description={ __(
@@ -19,8 +19,8 @@ const ShopVideo = () => (
 		items={ [
 			__( 'Inline or popup playback', 'gallery-slider-for-woocommerce' ),
 			__( '10+ play icon styles', 'gallery-slider-for-woocommerce' ),
-			__( 'Autoplay and loop', 'gallery-slider-for-woocommerce' ),
-			__( 'Mobile-optimised playback', 'gallery-slider-for-woocommerce' ),
+			__( 'Autoplay & loop', 'gallery-slider-for-woocommerce' ),
+			__( 'Mobile-optimized playback', 'gallery-slider-for-woocommerce' ),
 		] }
 	/>
 );

@@ -5,7 +5,6 @@ import { useSelect, useDispatch } from '@wordpress/data';
 import { STORE_NAME } from '../../store/constants';
 import { MultiSelect } from '../../components';
 import { downloadJson, exportFilename } from '../../utils/download';
-import { layoutLimitContent } from '../../components/Pro';
 import { DoneMessage, Icon, RadioList } from './controls';
 import { SettingsHeading, SettingsRow } from './SettingsRow';
 
@@ -244,13 +243,8 @@ const ExportSection = () => {
  * Import part of the Import & Export sub-tab.
  */
 const ImportSection = () => {
-	const {
-		fetchSettings,
-		fetchDashboard,
-		fetchGlobalSettings,
-		fetchLayouts,
-		setProPrompt,
-	} = useDispatch( STORE_NAME );
+	const { fetchSettings, fetchDashboard, fetchGlobalSettings, fetchLayouts } =
+		useDispatch( STORE_NAME );
 	const inputRef = useRef();
 	// { name, size, data, rows } of the picked file.
 	const [ file, setFile ] = useState( null );
@@ -337,10 +331,6 @@ const ImportSection = () => {
 					error?.message ||
 					__( 'Import failed.', 'gallery-slider-for-woocommerce' ),
 			} );
-			// The free plugin keeps one layout: offer Pro for more.
-			if ( 'wcgs_layout_limit' === error?.code ) {
-				setProPrompt( layoutLimitContent() );
-			}
 		}
 		setBusy( false );
 	};

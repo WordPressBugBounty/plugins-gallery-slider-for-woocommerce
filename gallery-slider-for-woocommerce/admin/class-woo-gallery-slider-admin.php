@@ -58,7 +58,7 @@ class Woo_Gallery_Slider_Admin {
 		// Before the menu access check, so the old settings and layout pages can redirect.
 		add_action( 'admin_menu', array( $this, 'redirect_legacy_pages' ), 1 );
 		add_action( 'admin_menu', array( $this, 'admin_menu' ), 10 );
-		// After the Dashboard submenu (priority 11) exists.
+		// After the dashboard submenu (priority 11) exists.
 		add_action( 'admin_menu', array( $this, 'remove_parent_submenu' ), 99 );
 	}
 

@@ -32,8 +32,6 @@ const DEFAULT_STATE = {
 	activeTab: initialRoute.tab || 'global',
 	// Setup Wizard overlay; `#wizard` (the first install's activation redirect) opens it.
 	isWizardOpen: !! initialRoute.wizard,
-	// Upsell the feature popover shows without a trigger (`{ title, text, key }`).
-	proPrompt: null,
 	// Device the responsive controls edit: 'desktop' | 'tablet' | 'mobile'.
 	deviceType: 'desktop',
 	// Settings panel collapsed to the icon sidebar.
@@ -109,8 +107,6 @@ const reducer = ( state = DEFAULT_STATE, action ) => {
 			return { ...state, toast: action.toast };
 		case 'SET_ACTIVE_TAB':
 			return { ...state, activeTab: action.tab };
-		case 'SET_PRO_PROMPT':
-			return { ...state, proPrompt: action.prompt };
 		case 'SET_WIZARD_OPEN':
 			return { ...state, isWizardOpen: action.isOpen };
 		case 'SET_DEVICE_TYPE':
@@ -335,10 +331,13 @@ const reducer = ( state = DEFAULT_STATE, action ) => {
 				...state,
 				layoutEditor: {
 					...state.layoutEditor,
+					// A first save assigns an ID without resetting the loaded editor.
+					target: action.id ?? state.layoutEditor.target,
+					id: action.id ?? state.layoutEditor.id,
 					values: action.values,
-					saved: action.values,
+					saved: action.saved || action.values,
 					meta: action.meta,
-					savedMeta: action.meta,
+					savedMeta: action.savedMeta || action.meta,
 				},
 			};
 		case 'SET_LAYOUT_SAVING':

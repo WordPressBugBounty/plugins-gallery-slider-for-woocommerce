@@ -100,18 +100,6 @@ export const setWizardOpen = ( isOpen ) => ( {
 } );
 
 /**
- * Ask the feature popover (components/Pro) to show an upsell that has no
- * trigger element, e.g. after the server refused a second layout.
- *
- * @since 4.0.0
- * @param {Object|null} content `{ title, text }`, or null once it is shown.
- */
-export const setProPrompt = ( content ) => ( {
-	type: 'SET_PRO_PROMPT',
-	prompt: content ? { ...content, key: Date.now() } : null,
-} );
-
-/**
  * Open or close the "Gallery Layouts" drawer of the live preview.
  *
  * @param {boolean} isOpen Whether the drawer is open.
@@ -456,7 +444,7 @@ export const resolveLeave =
 			const savers = {
 				global: saveGlobalSettings,
 				settings: saveSettings,
-				layout: () => saveLayout( { keepOpen: true } ),
+				layout: () => saveLayout(),
 			};
 			const saved = await dispatch( savers[ scope ]() );
 			if ( ! saved ) {
@@ -743,7 +731,7 @@ export const savePanel =
 	( { select, dispatch } ) =>
 		dispatch(
 			'layout' === select.getEditorScope()
-				? saveLayout( { keepOpen: true } )
+				? saveLayout()
 				: saveGlobalSettings()
 		);
 
@@ -751,26 +739,6 @@ export const savePanel =
 
 const layoutError = ( error, fallback ) =>
 	setNotice( { status: 'error', message: error?.message || fallback } );
-
-// REST error code of a second layout: the free plugin keeps one.
-const LAYOUT_LIMIT_CODE = 'wcgs_layout_limit';
-
-/**
- * Upsell shown when the server refuses another layout.
- *
- * @return {Object} Action.
- */
-const layoutLimitPrompt = () =>
-	setProPrompt( {
-		title: __(
-			'Unlimited per-product layouts',
-			'gallery-slider-for-woocommerce'
-		),
-		text: __(
-			'Free includes one per-product layout. Pro lets you create and assign as many as you need.',
-			'gallery-slider-for-woocommerce'
-		),
-	} );
 
 /**
  * Fetch the layouts, the category tree and the product labels.
@@ -877,15 +845,14 @@ export const setAssignDrawerOpen = ( isOpen ) => ( {
  *
  * The status follows the design: "Save as Draft" drafts it; a layout that
  * gains its first assignment is published; otherwise it keeps its status.
- * On success the editor closes and the list shows a toast, unless `keepOpen`.
+ * On success the editor stays open on the saved layout and shows a toast.
  *
  * @param {Object}  options
- * @param {boolean} options.asDraft  Save as an inactive draft.
- * @param {boolean} options.keepOpen Stay in the editor (the leave prompt's Save).
+ * @param {boolean} options.asDraft Save as an inactive draft.
  * @return {Promise<boolean>} Whether the save worked.
  */
 export const saveLayout =
-	( { asDraft = false, keepOpen = false } = {} ) =>
+	( { asDraft = false } = {} ) =>
 	async ( { select, dispatch } ) => {
 		const target = select.getLayoutTarget();
 		const id = select.getLayoutId();
@@ -948,24 +915,40 @@ export const saveLayout =
 					new Set( layout.products ).size -
 					( layout.exclude || [] ).length
 			);
-			// Unless the editor moved on while saving, close it or refresh it.
-			if ( select.getLayoutTarget() === target && ! keepOpen ) {
-				dispatch( closeLayoutEditor() );
-			} else if ( select.getLayoutTarget() === target && id ) {
+			// Unless the editor moved on while saving, refresh it with the saved data.
+			if ( select.getLayoutTarget() === target ) {
+				const storedMeta = {
+					name: response.layout.name,
+					status: response.layout.status,
+					categories: response.layout.categories,
+					products: response.layout.products,
+					exclude: response.layout.exclude || [],
+				};
+				// Keep edits made while the request was running; they are still unsaved.
+				const currentValues = select.getLayoutValues();
+				const nextValues = { ...response.values };
+				Object.keys( currentValues ).forEach( ( key ) => {
+					if ( currentValues[ key ] !== values[ key ] ) {
+						nextValues[ key ] = currentValues[ key ];
+					}
+				} );
+				const currentMeta = select.getLayoutMeta();
+				const nextMeta = { ...storedMeta };
+				[ 'name', 'categories', 'products', 'exclude' ].forEach(
+					( key ) => {
+						if ( currentMeta[ key ] !== meta[ key ] ) {
+							nextMeta[ key ] = currentMeta[ key ];
+						}
+					}
+				);
 				dispatch( {
 					type: 'SET_LAYOUT_SAVED',
-					values: response.values,
-					meta: {
-						name: response.layout.name,
-						status: response.layout.status,
-						categories: response.layout.categories,
-						products: response.layout.products,
-						exclude: response.layout.exclude || [],
-					},
+					id: response.layout.id,
+					values: nextValues,
+					saved: response.values,
+					meta: nextMeta,
+					savedMeta: storedMeta,
 				} );
-			} else if ( select.getLayoutTarget() === target ) {
-				// The new layout has an ID now: its hash and data follow.
-				dispatch( openLayoutEditor( response.layout.id ) );
 			}
 			dispatch(
 				showToast(
@@ -989,19 +972,16 @@ export const saveLayout =
 			);
 			dispatch( fetchDashboard() );
 		} catch ( error ) {
-			if ( LAYOUT_LIMIT_CODE === error?.code ) {
-				dispatch( layoutLimitPrompt() );
-			} else {
-				dispatch(
-					layoutError(
-						error,
-						__(
-							'Could not save the layout.',
-							'gallery-slider-for-woocommerce'
-						)
+			// A second layout (`wcgs_layout_limit`) shows the server's upgrade message.
+			dispatch(
+				layoutError(
+					error,
+					__(
+						'Could not save the layout.',
+						'gallery-slider-for-woocommerce'
 					)
-				);
-			}
+				)
+			);
 		}
 		dispatch( { type: 'SET_LAYOUT_SAVING', isSaving: false } );
 		return saved;

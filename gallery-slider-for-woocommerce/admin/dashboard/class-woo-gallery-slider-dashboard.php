@@ -16,14 +16,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Registers the Dashboard submenu and loads its React app.
+ * Registers the dashboard submenu (labelled Global Settings) and loads its React app.
  *
  * @since 4.0.0
  */
 class Woo_Gallery_Slider_Dashboard {
 
 	/**
-	 * Dashboard submenu page slug.
+	 * Dashboard submenu page slug (the submenu is labelled Global Settings).
 	 *
 	 * @since 4.0.0
 	 * @var string
@@ -110,11 +110,12 @@ class Woo_Gallery_Slider_Dashboard {
 	}
 
 	/**
-	 * Add the Dashboard submenu under the Product Gallery menu, plus links to
-	 * its Per-Product Layouts and Settings tabs and its Variation Swatches
-	 * page (only while Smart Swatches is inactive). Those are hash routes of the same page, so they have no callback
-	 * and WordPress uses the URL as their link; the dashboard app marks the
-	 * open route's item as current.
+	 * Add the dashboard submenu (labelled Global Settings, its first tab)
+	 * under the Product Gallery menu, plus links to its Per-Product Layouts
+	 * and Settings tabs and its Variation Swatches page (only while Smart
+	 * Swatches is inactive). Those are hash routes of the same page, so they
+	 * have no callback and WordPress uses the URL as their link; the dashboard
+	 * app marks the open route's item as current.
 	 *
 	 * @since 4.0.0
 	 * @return void
@@ -125,7 +126,7 @@ class Woo_Gallery_Slider_Dashboard {
 		add_submenu_page(
 			'wpgs-settings',
 			__( 'Reno Product Gallery Dashboard', 'gallery-slider-for-woocommerce' ),
-			__( 'Dashboard', 'gallery-slider-for-woocommerce' ),
+			__( 'Global Settings', 'gallery-slider-for-woocommerce' ),
 			$capability,
 			self::PAGE_SLUG,
 			array( $this, 'render_page' )

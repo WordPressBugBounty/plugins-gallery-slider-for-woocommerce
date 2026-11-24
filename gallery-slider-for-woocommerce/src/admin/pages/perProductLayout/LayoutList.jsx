@@ -8,13 +8,7 @@ import { CheckIcon, SearchIcon } from '../../components/Icons';
 import { Icon } from '../settings/controls';
 import ConfirmDialog from '../settings/ConfirmDialog';
 import { downloadJson, exportFilename } from '../../utils/download';
-import {
-	CrownIcon,
-	GoldCheckIcon,
-	UpgradeButton,
-	layoutLimitContent,
-	useFeaturePopover,
-} from '../../components/Pro';
+import { CrownIcon, GoldCheckIcon, UpgradeButton } from '../../components/Pro';
 import EmptyState from './EmptyState';
 import LayoutRow from './LayoutRow';
 import { indexCategories } from './utils';
@@ -112,7 +106,6 @@ const LayoutList = () => {
 		showToast,
 		setNotice,
 	} = useDispatch( STORE_NAME );
-	const { bindTrigger } = useFeaturePopover();
 	const [ query, setQuery ] = useState( '' );
 	const [ selected, setSelected ] = useState( [] );
 	const [ menuId, setMenuId ] = useState( null );
@@ -249,11 +242,9 @@ const LayoutList = () => {
 	if ( hasSelection ) {
 		lastCount.current = selected.length;
 	}
-	// The one free layout exists: Create and Import open the upgrade popover;
-	// the banner's Upgrade to Pro button goes straight to the pricing page.
-	const limitTrigger = bindTrigger( layoutLimitContent(), {
-		onHover: false,
-	} );
+	// The one free layout exists: Create and Import stay locked (no popover);
+	// the banner explains the limit and its Upgrade to Pro button opens the
+	// pricing page.
 	const countLabel = `${ sprintf(
 		/* translators: %d: number of layouts. */
 		_n(
@@ -300,7 +291,6 @@ const LayoutList = () => {
 							'gallery-slider-for-woocommerce'
 						) }
 						aria-disabled="true"
-						{ ...limitTrigger }
 					>
 						{ __(
 							'Create New Layout',
@@ -346,7 +336,6 @@ const LayoutList = () => {
 							) }
 							aria-disabled="true"
 							tabIndex={ hasSelection ? -1 : 0 }
-							{ ...limitTrigger }
 						>
 							<ImportIcon />
 							{ __( 'Import', 'gallery-slider-for-woocommerce' ) }

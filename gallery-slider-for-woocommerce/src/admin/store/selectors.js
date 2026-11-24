@@ -26,7 +26,6 @@ export const getDeviceType = ( state ) => state.deviceType;
 export const isPanelCollapsed = ( state ) => state.isPanelCollapsed;
 export const isLayoutDrawerOpen = ( state ) => state.isLayoutDrawerOpen;
 export const isWizardOpen = ( state ) => state.isWizardOpen;
-export const getProPrompt = ( state ) => state.proPrompt;
 export const getActiveSection = ( state ) => state.activeSection;
 export const getActiveSubSection = ( state ) => state.activeSubSection;
 
