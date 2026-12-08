@@ -1253,7 +1253,6 @@ class Woo_Gallery_Slider_Layouts_API {
 			'exclude'        => $assignment['exclude'],
 			// Only the first layout applies on the store in the free version (others remain after a switch from Pro).
 			'isActiveInFree' => $post->ID === $free_id,
-			'modified'       => gmdate( 'c', $modified ),
 			'updated'        => $age < MINUTE_IN_SECONDS
 				? __( 'Just now', 'gallery-slider-for-woocommerce' )
 				: sprintf(
@@ -1296,11 +1295,10 @@ class Woo_Gallery_Slider_Layouts_API {
 			}
 			foreach ( $children[ $parent ] as $term ) {
 				$tree[] = array(
-					'value'  => (int) $term->term_id,
-					'label'  => html_entity_decode( $term->name ),
-					'count'  => (int) $term->count,
-					'parent' => (int) $term->parent,
-					'level'  => $level,
+					'value' => (int) $term->term_id,
+					'label' => html_entity_decode( $term->name ),
+					'count' => (int) $term->count,
+					'level' => $level,
 				);
 				$walk( (int) $term->term_id, $level + 1 );
 			}
@@ -1311,11 +1309,10 @@ class Woo_Gallery_Slider_Layouts_API {
 		foreach ( $children as $parent => $terms ) {
 			foreach ( $terms as $term ) {
 				$tree[] = array(
-					'value'  => (int) $term->term_id,
-					'label'  => html_entity_decode( $term->name ),
-					'count'  => (int) $term->count,
-					'parent' => (int) $term->parent,
-					'level'  => 0,
+					'value' => (int) $term->term_id,
+					'label' => html_entity_decode( $term->name ),
+					'count' => (int) $term->count,
+					'level' => 0,
 				);
 			}
 		}

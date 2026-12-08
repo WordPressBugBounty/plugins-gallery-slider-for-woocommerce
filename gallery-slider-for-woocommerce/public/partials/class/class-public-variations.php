@@ -8,6 +8,15 @@
  * @package    Woo_Gallery_Slider
  * @subpackage Woo_Gallery_Slider/public
  */
+
+// don't call the file directly.
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Builds the variation gallery data (`wcgs_data`) for a variable product.
+ */
 class WCGS_Public_Variations {
 
 	/**

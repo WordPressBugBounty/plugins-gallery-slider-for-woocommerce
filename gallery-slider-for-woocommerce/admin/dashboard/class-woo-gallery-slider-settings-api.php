@@ -703,16 +703,19 @@ class Woo_Gallery_Slider_Settings_API {
 	}
 
 	/**
-	 * Stored export choice of the legacy Import & Export tab.
+	 * Initial choices of the Export section. It starts on Global Settings: the
+	 * legacy `wcgs_what_export` is not read, as 3.x stored its `all_layouts`
+	 * default on nearly every site and v4 never writes it. The layouts picked
+	 * in 3.x (`wcgs_post`) are still preselected.
 	 *
 	 * @since 4.0.0
+	 * @since 4.1.0 Always starts on Global Settings.
 	 * @return array
 	 */
 	private function get_export_defaults() {
 		$stored = $this->get_stored();
-		$what   = isset( $stored['wcgs_what_export'] ) ? $stored['wcgs_what_export'] : 'all_layouts';
 		return array(
-			'what'    => in_array( $what, array( 'global_setting', 'all_layouts', 'selected_layouts' ), true ) ? $what : 'all_layouts',
+			'what'    => 'global_setting',
 			'layouts' => self::parse_id_list( isset( $stored['wcgs_post'] ) ? $stored['wcgs_post'] : array() ),
 		);
 	}

@@ -13,6 +13,11 @@
  * @author     ShapedPlugin <support@shapedplugin.com>
  */
 
+// don't call the file directly.
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /**
  * Woo_Gallery_Slider_Public
  */
@@ -26,15 +31,6 @@ class Woo_Gallery_Slider_Public {
 	 * @var      string    $plugin_name    The ID of this plugin.
 	 */
 	private $plugin_name;
-
-	/**
-	 * The version of this plugin.
-	 *
-	 * @since    1.0.0
-	 * @access   private
-	 * @var      string    $version    The current version of this plugin.
-	 */
-	private $version;
 
 	/**
 	 * Slider settings
@@ -74,6 +70,14 @@ class Woo_Gallery_Slider_Public {
 	private $helper;
 
 	/**
+	 * Product Audio player data for this product page, or null when it has no player.
+	 *
+	 * @since 4.1.0
+	 * @var array|null
+	 */
+	private $audio = null;
+
+	/**
 	 * Initialize the class and set its properties.
 	 *
 	 * @since    1.0.0
@@ -83,7 +87,6 @@ class Woo_Gallery_Slider_Public {
 	 */
 	public function __construct( $plugin_name, $version, $settings = array() ) {
 		$this->plugin_name = $plugin_name;
-		$this->version     = $version;
 		spl_autoload_register( array( $this, 'autoload_class' ) );
 		spl_autoload_register( array( $this, 'autoload_trait' ) );
 
@@ -120,6 +123,9 @@ class Woo_Gallery_Slider_Public {
 		// The cached gallery HTML and variation JSON hold each image's caption and alt text.
 		add_action( 'edit_attachment', array( 'Woo_Gallery_Slider_Cache', 'purge_attachment_products' ) );
 		add_action( 'wp', array( $this, 'wcgs_remove_wc_gallery' ) );
+		// Product Audio: before the template renders (a block theme renders it before wp_enqueue_scripts).
+		add_action( 'wp', array( $this, 'init_product_audio' ) );
+		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_product_audio' ), 95 );
 		add_action(
 			'elementor/preview/enqueue_styles',
 			function () {
@@ -540,5 +546,85 @@ class Woo_Gallery_Slider_Public {
 				)
 			);
 		}
+	}
+
+	/**
+	 * Product Audio: when the product has a clip and its effective settings
+	 * (global settings with its layout) turn the player on, keep the player
+	 * data and print the slot of a summary placement.
+	 *
+	 * @since 4.1.0
+	 * @return void
+	 */
+	public function init_product_audio() {
+		if ( ! is_singular( 'product' ) || ( class_exists( 'Woo_Gallery_Slider_Preview_Frame' ) && Woo_Gallery_Slider_Preview_Frame::is_preview() ) ) {
+			return;
+		}
+		$product_id = get_queried_object_id();
+		$product    = wc_get_product( $product_id );
+		/**
+		 * Filters whether Product Audio is off for a product.
+		 *
+		 * The gallery's opt-out (`wcgs_disable_gallery_slider`) leaves the
+		 * audio on: the clip is added per product, and without the gallery
+		 * the player sits below the title.
+		 *
+		 * @since 4.1.0
+		 * @param bool $disabled   Whether Product Audio is off. Default false.
+		 * @param int  $product_id Product ID.
+		 */
+		// A password-protected product shows only its password form: its clip stays out of the page too.
+		if ( ! $product || post_password_required( $product_id ) || apply_filters( 'wcgs_disable_product_audio', false, $product_id ) ) {
+			return;
+		}
+		// Most products have no clip: skip the layout and settings work for them
+		// (unless a `wcgs_product_audio_clips` callback may add one).
+		if ( ! get_post_meta( $product_id, Woo_Gallery_Slider_Product_Audio::META_KEY, true ) && ! has_filter( 'wcgs_product_audio_clips' ) ) {
+			return;
+		}
+		if ( ! $this->is_settings_updated ) {
+			$this->assigns_layout( $product );
+		}
+		if ( empty( $this->settings['product_audio'] ) ) {
+			return;
+		}
+		$settings = Woo_Gallery_Slider_Product_Audio::player_settings( $this->settings );
+		$clips    = Woo_Gallery_Slider_Product_Audio::get_clips( $product_id );
+		if ( ! $clips ) {
+			return;
+		}
+		$placement = isset( $settings['audio_placement'] ) ? $settings['audio_placement'] : 'below_gallery';
+		$image     = Woo_Gallery_Slider_Product_Audio::product_image( $product_id );
+		// The fallback position of this placement only (below the gallery: below the title, when the gallery is missing).
+		$anchors = Woo_Gallery_Slider_Product_Audio::anchors();
+		$anchor  = 'below_gallery' === $placement ? 'below_title' : $placement;
+		// product_audio (always on here) only decided that the player loads.
+		unset( $settings['product_audio'] );
+
+		$this->audio = array(
+			'clips'    => $clips,
+			'settings' => $settings,
+			'anchors'  => isset( $anchors[ $anchor ] ) ? array( $anchor => $anchors[ $anchor ] ) : array(),
+			'i18n'     => Woo_Gallery_Slider_Product_Audio::i18n(),
+		);
+		if ( '' !== $image ) {
+			$this->audio['productImage'] = $image;
+		}
+		Woo_Gallery_Slider_Product_Audio::add_slot_hooks( array( $placement ) );
+	}
+
+	/**
+	 * Load the Product Audio player with its data.
+	 *
+	 * @since 4.1.0
+	 * @return void
+	 */
+	public function enqueue_product_audio() {
+		if ( ! $this->audio ) {
+			return;
+		}
+		wp_enqueue_style( 'wcgs-product-audio' );
+		wp_enqueue_script( 'wcgs-product-audio' );
+		wp_add_inline_script( 'wcgs-product-audio', 'var wcgs_audio = ' . wp_json_encode( $this->audio, JSON_HEX_TAG | JSON_HEX_AMP ) . ';', 'before' );
 	}
 }

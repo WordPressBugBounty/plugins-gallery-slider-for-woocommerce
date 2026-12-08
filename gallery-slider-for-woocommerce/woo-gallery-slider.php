@@ -9,12 +9,13 @@
  * Plugin Name:       Reno Product Gallery (formerly WooGallery)
  * Plugin URI:        https://renoproductgallery.com/?ref=143
  * Description:       Reno Product Gallery plugin allows you to insert additional images for each variation to let visitors see different images when product variations are switched. Increase your sales by transforming the WooCommerce default product gallery instantly to a beautiful thumbnail gallery slider on a single product page.
- * Version:           4.0.1
+ * Version:           4.1.0
  * Author:            Reno Product Gallery Team, ShapedPlugin LLC
  * Author URI:        https://renoproductgallery.com/
  * License: GPLv3
  * License URI: https://www.gnu.org/licenses/gpl-3.0.html
  * Requires at least: 6.6
+ * Tested up to: 7.2
  * Requires PHP: 7.0
  * Requires Plugins: woocommerce
  * WC requires at least: 4.5
@@ -23,15 +24,15 @@
  * Domain Path:       /languages
  */
 
-// If this file is called directly, abort.
-if ( ! defined( 'WPINC' ) ) {
-	die;
+// don't call the file directly.
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
 }
 
 /**
  * Currently plugin version.
  */
-define( 'WOO_GALLERY_SLIDER_VERSION', '4.0.1' );
+define( 'WOO_GALLERY_SLIDER_VERSION', '4.1.0' );
 define( 'WOO_GALLERY_SLIDER_FILE', __FILE__ );
 define( 'WOO_GALLERY_SLIDER_PATH', plugin_dir_path( __FILE__ ) );
 define( 'WOO_GALLERY_SLIDER_URL', plugin_dir_url( __FILE__ ) );

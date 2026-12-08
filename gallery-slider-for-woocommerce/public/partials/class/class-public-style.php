@@ -6,6 +6,11 @@
  * @subpackage Woo_Gallery_Slider/public
  */
 
+// don't call the file directly.
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /**
  * WCGS Public Style class
  */
@@ -158,14 +163,21 @@ class WCGS_Public_Style extends WCGS_Public_Settings {
 		$dynamic_css     .= '.wcgs-spswiper-before-init.horizontal .gallery-navigation-carousel-wrapper .spswiper-wrapper>div {
 				width: calc(' . $thumb_item_width . '% - ' . $this->thumbnails_sliders_width . 'px) !important;
 		}';
-		$dynamic_css     .= '@media screen and (min-width:992px ){
-  			#wpgs-gallery.wcgs-woocommerce-product-gallery:has(:not(+ .summary)) {
-                max-width: 100%;
-            }
-           	#wpgs-gallery.wcgs-woocommerce-product-gallery:has( + .summary) {
+		// With no .summary after it (block themes, page builders) the script
+		// sizes the gallery to its parent: start it at that width (it floats, so
+		// it would shrink to its content), not at the template's inline max-width,
+		// or the page shifts when the script runs. That holds at every width.
+		$dynamic_css .= '#wpgs-gallery.wcgs-woocommerce-product-gallery:not(:has(~ .summary)) {
+                width: 100%;
+                max-width: 100% !important;
+            }';
+		$dynamic_css .= '@media screen and (min-width:992px ){
+           	#wpgs-gallery.wcgs-woocommerce-product-gallery:has(~ .summary) {
                 max-width: ' . $gallery_width_with_unit . ';
             }
         }';
+		$dynamic_css .= $this->hidden_thumbs_css();
+		$dynamic_css .= $this->vertical_thumbs_css();
 		// Block themes: WooCommerce's Single Product template puts the gallery in a
 		// 512px column with no .summary sibling, and the JS sizes the gallery to
 		// that column. Size the column from the setting, but only while it keeps
@@ -222,14 +234,14 @@ class WCGS_Public_Style extends WCGS_Public_Settings {
 				$dynamic_css .= '#wpgs-gallery .wcgs-thumb {
 					padding-top: 0;
 					padding-bottom: 10px;
-					transition: border-color 0.33s;
+					transition: border-color 0.4s ease-in-out, transform 0.4s ease-in-out;
 					border-bottom: ' . $this->border_bottom_all . 'px solid transparent;
 				}';
 			}
 			if ( 'horizontal' === $this->gallery_layout ) {
 				$dynamic_css .= '#wpgs-gallery .wcgs-thumb {
 					padding-top: 10px;
-					transition: border-color 0.33s;
+					transition: border-color 0.4s ease-in-out, transform 0.4s ease-in-out;
 					border-top: ' . $this->border_bottom_all . 'px solid transparent;
 				}';
 			}
@@ -307,6 +319,7 @@ class WCGS_Public_Style extends WCGS_Public_Settings {
 				bottom: 0;
 				content: "";
 				position: absolute;
+				transition: border-color 0.4s ease-in-out;
 			}
 			#wpgs-gallery .wcgs-thumb {
 				border-radius: ' . $this->border_normal_radius . 'px;
@@ -561,6 +574,87 @@ class WCGS_Public_Style extends WCGS_Public_Settings {
 		}
 		wp_cache_set( $cache_key, $css, 'wcgs_responsive_css', DAY_IN_SECONDS );
 		return $css;
+	}
+
+	/**
+	 * The script hides the thumbnails of a one-image gallery and of the Hide
+	 * Thumbnails layout, and widens the slider to the gallery (setGalleryWidth()):
+	 * do it from the first paint, or the gallery changes height when it runs.
+	 *
+	 * @since 4.1.0
+	 * @return string
+	 */
+	private function hidden_thumbs_css() {
+		$gallery  = '#wpgs-gallery.wcgs-woocommerce-product-gallery.wcgs-spswiper-before-init';
+		$selector = 'hide_thumb' === $this->gallery_layout ? $gallery : $gallery . ':not(:has(.wcgs-carousel .spswiper-slide + .spswiper-slide))';
+		return $selector . ' .gallery-navigation-carousel-wrapper {
+				display: none;
+			}
+			' . $selector . ' .wcgs-carousel {
+				width: 100%;
+			}';
+	}
+
+	/**
+	 * Left and right thumbnail layouts: the widths handleVerticalLayout() gives
+	 * the thumbnail column and the main slider, while the gallery waits for its
+	 * script (wcgs-spswiper-before-init). The main image then has its final
+	 * width, and so its final height, from the first paint. The slider keeps
+	 * its own height (not the gallery's, which may be taller) as the script sets it.
+	 *
+	 * @since 4.1.0
+	 * @return string
+	 */
+	private function vertical_thumbs_css() {
+		if ( 'vertical' !== $this->gallery_layout && 'vertical_right' !== $this->gallery_layout ) {
+			return '';
+		}
+		// The script's fallbacks: `vertical_thumbs_width || 20`, a gap of 6.
+		$thumbs_width = isset( $this->source_settings['vertical_thumbs_width'] ) ? $this->source_settings['vertical_thumbs_width'] : '';
+		$thumbs_width = is_numeric( $thumbs_width ) && (float) $thumbs_width > 0 ? (float) $thumbs_width : 20;
+		$gap          = is_numeric( $this->thumbnails_sliders_height ) ? (float) $this->thumbnails_sliders_height : 6;
+		// One image: the script hides the thumbnails and the slider takes the full width.
+		$gallery = '#wpgs-gallery.wcgs-woocommerce-product-gallery.vertical.wcgs-spswiper-before-init:has(.gallery-navigation-carousel .wcgs-thumb + .wcgs-thumb)';
+		return $gallery . ' .gallery-navigation-carousel-wrapper {
+				width: ' . $thumbs_width . '%;
+				flex-shrink: 0;
+			}
+			' . $gallery . ' .wcgs-carousel {
+				width: calc(' . ( 100 - $thumbs_width ) . '% - ' . $gap . 'px);
+				flex-shrink: 0;
+				align-self: flex-start;
+			}' . $this->vertical_thumbs_column_css( $gallery );
+	}
+
+	/**
+	 * The thumbnails of a left or right thumbnail gallery stacked as the
+	 * vertical thumbnail slider lays them out (initializeThumbnailSlider():
+	 * `spaceBetween` from thumbnails_sliders_space.width, slides at their own
+	 * height), so they can show under the preloader before the slider runs.
+	 *
+	 * @since 4.1.0
+	 * @param string $gallery Selector of the waiting gallery.
+	 * @return string
+	 */
+	private function vertical_thumbs_column_css( $gallery ) {
+		$space = is_numeric( $this->thumbnails_sliders_width ) ? (float) $this->thumbnails_sliders_width : 6;
+		$nav   = $gallery . ' .gallery-navigation-carousel';
+		// Fill the column without giving it height: the main image sets the row's.
+		return $nav . ' {
+				position: absolute;
+				top: 0;
+				right: 0;
+				bottom: 0;
+				left: 0;
+			}
+			' . $nav . ' .spswiper-wrapper {
+				flex-direction: column;
+			}
+			' . $nav . ' .wcgs-thumb {
+				width: 100%;
+				flex-shrink: 0;
+				margin-bottom: ' . $space . 'px;
+			}';
 	}
 
 	/**

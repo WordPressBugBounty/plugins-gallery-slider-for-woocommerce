@@ -154,9 +154,6 @@ class Woo_Gallery_Slider {
 		require_once plugin_dir_path( __DIR__ ) . 'includes/class-woo-gallery-slider-product-gallery-video.php';
 		require_once plugin_dir_path( __DIR__ ) . 'includes/class-woo-gallery-slider-import-export.php';
 
-		// Variation images in the WooCommerce product block editor.
-		require_once plugin_dir_path( __DIR__ ) . 'block/variation-images/variation-images.php';
-
 		if ( function_exists( 'wp360view_plugin' ) ) {
 			require_once plugin_dir_path( __DIR__ ) . 'includes/class-woo-gallery-slider-360-compatible.php';
 		}
@@ -208,6 +205,12 @@ class Woo_Gallery_Slider {
 		Woo_Gallery_Slider_Variation_Gallery_Migration::init();
 
 		/**
+		 * The class owning a product's audio clip (meta, Product Audio box).
+		 */
+		require_once plugin_dir_path( __DIR__ ) . 'includes/class-woo-gallery-slider-product-audio.php';
+		Woo_Gallery_Slider_Product_Audio::init();
+
+		/**
 		 * The class responsible for defining all actions that occur in the public-facing
 		 * side of the site.
 		 */
@@ -246,6 +249,8 @@ class Woo_Gallery_Slider {
 		$plugin_admin = new Woo_Gallery_Slider_Admin( $this->get_plugin_name(), $this->get_version() );
 		$this->loader->add_action( 'admin_enqueue_scripts', $plugin_admin, 'enqueue_styles' );
 		$this->loader->add_action( 'admin_enqueue_scripts', $plugin_admin, 'enqueue_scripts' );
+		// Every media modal shows the video fields, on any admin screen or the frontend.
+		$this->loader->add_action( 'wp_enqueue_media', $plugin_admin, 'enqueue_media_styles' );
 		$this->loader->add_action( 'init', $plugin_admin, 'wcgs_layouts_post_type' );
 		// React dashboard submenu page and its REST API.
 		new Woo_Gallery_Slider_Dashboard();
@@ -300,7 +305,7 @@ class Woo_Gallery_Slider {
 			);
 
 			// Extend (not replace) the allowed attributes: these rules apply site-wide.
-			$allowed_tags['div'] = array_merge(
+			$allowed_tags['div']    = array_merge(
 				isset( $allowed_tags['div'] ) ? (array) $allowed_tags['div'] : array(),
 				array(
 					'id'             => array(),
@@ -383,12 +388,26 @@ class Woo_Gallery_Slider {
 		wp_register_style( 'wcgs-fancybox', WOO_GALLERY_SLIDER_URL . 'public/css/fancybox.min.css', array(), $this->version, 'all' );
 		wp_register_style( $this->plugin_name, WOO_GALLERY_SLIDER_URL . 'public/css/woo-gallery-slider-public.min.css', array(), $this->version, 'all' );
 		wp_register_style( $this->plugin_name . '-admin', WOO_GALLERY_SLIDER_URL . 'admin/css/woo-gallery-slider-admin.min.css', array(), $this->version, 'all' );
+		wp_register_style( 'wcgs-product-audio', WOO_GALLERY_SLIDER_URL . 'public/css/product-audio.min.css', array(), $this->version, 'all' );
+		// The gallery JS loads Swiper, Fancybox, xZoom and video.js itself. Their `wcgs-*` handles are only
+		// registered: 3.x enqueued them, so third-party code may still use them or depend on them.
 		// JS file register.
-		wp_register_script( 'wcgs-fancybox', WOO_GALLERY_SLIDER_URL . 'public/js/fancybox-bundle.min.js', array( 'jquery' ), $this->version, true );
-		wp_register_script( $this->plugin_name, WOO_GALLERY_SLIDER_URL . 'public/js/woo-gallery-slider-public.min.js', array( 'jquery' ), $this->version, true );
-		wp_register_script( $this->plugin_name . '-admin', WOO_GALLERY_SLIDER_URL . 'admin/js/woo-gallery-slider-admin.min.js', array( 'jquery' ), $this->version, true );
-		wp_register_script( 'wcgs-video', WOO_GALLERY_SLIDER_URL . 'public/js/video.min.js', array( 'jquery' ), $this->version, true );
-		wp_register_script( 'wcgs-zoom', WOO_GALLERY_SLIDER_URL . 'public/js/zoom.min.js', array( 'jquery' ), $this->version, true );
+		wp_register_script( 'wcgs-fancybox', WOO_GALLERY_SLIDER_URL . 'public/js/fancybox-bundle.min.js', array(), $this->version, true );
+		wp_register_script( $this->plugin_name, WOO_GALLERY_SLIDER_URL . 'public/js/woo-gallery-slider-public.min.js', array(), $this->version, true );
+		wp_register_script( $this->plugin_name . '-admin', WOO_GALLERY_SLIDER_URL . 'admin/js/woo-gallery-slider-admin.min.js', array(), $this->version, true );
+		wp_register_script( 'wcgs-video', WOO_GALLERY_SLIDER_URL . 'public/js/video.min.js', array(), $this->version, true );
+		wp_register_script( 'wcgs-zoom', WOO_GALLERY_SLIDER_URL . 'public/js/zoom.min.js', array(), $this->version, true );
+		// Product Audio: the player on the store and the Product Audio box on the product edit screen.
+		wp_register_script(
+			'wcgs-product-audio',
+			WOO_GALLERY_SLIDER_URL . 'public/js/product-audio.min.js',
+			array(),
+			$this->version,
+			array(
+				'in_footer' => true,
+				'strategy'  => 'defer',
+			)
+		);
 	}
 	/**
 	 * Register all of the hooks related to the public-facing functionality

@@ -106,7 +106,7 @@ class Woo_Gallery_Slider_Admin_Notices {
 		?>
 		<div id="sp-woogs-review-notice" class="sp-woogs-review-notice">
 			<div class="sp-woogs-plugin-icon">
-				<img src="<?php echo esc_url( 'https://ps.w.org/gallery-slider-for-woocommerce/assets/icon-256x256.gif' ); ?>" alt="Reno Product Gallery">
+				<img src="<?php echo esc_url( WOO_GALLERY_SLIDER_URL . 'admin/img/plugin-icons/gallery-slider-for-woocommerce.webp' ); ?>" alt="Reno Product Gallery">
 			</div>
 			<div class="sp-woogs-notice-text">
 				<h3><?php /* translators: %s: plugin name. */ echo wp_kses_post( sprintf( esc_html__( 'Enjoying %s?', 'gallery-slider-for-woocommerce' ), '<strong>Reno Product Gallery</strong>' ) ); ?></h3>
@@ -123,29 +123,39 @@ class Woo_Gallery_Slider_Admin_Notices {
 
 		<script type='text/javascript'>
 
-			jQuery(document).ready( function($) {
-				$(document).on('click', '#sp-woogs-review-notice.sp-woogs-review-notice .notice-dismissed', function( event ) {
-					if ( $(this).hasClass('rate-woo-gallery-slider') ) {
-						var notice_dismissed_value = "1";
-					}
-					if ( $(this).hasClass('remind-me-later') ) {
-						var notice_dismissed_value =  "2";
-						event.preventDefault();
-					}
-					if ( $(this).hasClass('never-show-again') ) {
-						var notice_dismissed_value =  "3";
-						event.preventDefault();
-					}
+			document.addEventListener( 'click', function ( event ) {
+				var link = event.target.closest( '#sp-woogs-review-notice.sp-woogs-review-notice .notice-dismissed' );
+				if ( ! link ) {
+					return;
+				}
+				var notice_dismissed_value = '';
+				if ( link.classList.contains( 'rate-woo-gallery-slider' ) ) {
+					notice_dismissed_value = '1';
+				}
+				if ( link.classList.contains( 'remind-me-later' ) ) {
+					notice_dismissed_value = '2';
+					event.preventDefault();
+				}
+				if ( link.classList.contains( 'never-show-again' ) ) {
+					notice_dismissed_value = '3';
+					event.preventDefault();
+				}
 
-					$.post( ajaxurl, {
+				fetch( ajaxurl, {
+					method: 'POST',
+					credentials: 'same-origin',
+					body: new URLSearchParams( {
 						action: 'sp-woogs-never-show-review-notice',
-						notice_dismissed_data : notice_dismissed_value,
-						nonce: '<?php echo esc_attr( wp_create_nonce( 'sp_woogs_review_notice' ) ); ?>'
-					});
+						notice_dismissed_data: notice_dismissed_value,
+						nonce: '<?php echo esc_js( wp_create_nonce( 'sp_woogs_review_notice' ) ); ?>'
+					} )
+				} );
 
-					$('#sp-woogs-review-notice.sp-woogs-review-notice').hide();
-				});
-			});
+				var notice = document.getElementById( 'sp-woogs-review-notice' );
+				if ( notice ) {
+					notice.style.display = 'none';
+				}
+			} );
 
 		</script>
 		<?php
@@ -228,10 +238,9 @@ class Woo_Gallery_Slider_Admin_Notices {
 		// notices there, it promotes Smart Swatches itself), so the notice shows
 		// on the Plugins screen and the product screens instead.
 		if ( current_user_can( 'install_plugins' ) && is_object( $current_screen ) && ( 'plugins' === $current_screen->base || 'product' === $current_screen->post_type ) ) {
-			$plugins = array_keys( get_plugins() );
-			$slug    = 'smart-swatches';
-			$icon    = 'https://ps.w.org/smart-swatches/assets/icon-128x128.gif';
-			// $icon        = SP_WPS_URL . 'Admin/assets/images/woo-quick-view-notice.svg';
+			$plugins     = array_keys( get_plugins() );
+			$slug        = 'smart-swatches';
+			$icon        = WOO_GALLERY_SLIDER_URL . 'admin/img/plugin-icons/smart-swatches.webp';
 			$text        = esc_html__( 'Install', 'gallery-slider-for-woocommerce' );
 			$button_text = esc_html__( 'Install Now', 'gallery-slider-for-woocommerce' );
 			$install_url = esc_url( wp_nonce_url( self_admin_url( 'update.php?action=install-plugin&plugin=' . $slug ), 'install-plugin_' . $slug ) );
@@ -288,18 +297,18 @@ class Woo_Gallery_Slider_Admin_Notices {
 			<button type="button" class="notice-dismiss"><span class="screen-reader-text">%10$s</span></button></div>', esc_url( $icon ), esc_url( $popup_url ), esc_url( $install_url ), esc_html( $text ), esc_html( $button_text ), $arrow, $nonce, esc_url( $popup_woo_url ), wp_kses_post( $message ), esc_html__( 'Dismiss this notice.', 'gallery-slider-for-woocommerce' ) ); // phpcs:ignore
 			?>
 			<script type="text/javascript">
-			jQuery( function ( $ ) {
-				$( document ).on( 'click', '.smart-swatches-notice .notice-dismiss', function () {
-					var notice = $( this ).parents( '.smart-swatches-notice' );
-					$.ajax( {
-						url: ajaxurl,
-						data: {
-							action: 'dismiss_smart_swatches_notice',
-							ajax_nonce: notice.data( 'nonce' )
-						}
-					} );
-					notice.hide();
+			document.addEventListener( 'click', function ( event ) {
+				var button = event.target.closest( '.smart-swatches-notice .notice-dismiss' );
+				if ( ! button ) {
+					return;
+				}
+				var notice = button.closest( '.smart-swatches-notice' );
+				var params = new URLSearchParams( {
+					action: 'dismiss_smart_swatches_notice',
+					ajax_nonce: notice.getAttribute( 'data-nonce' ) || ''
 				} );
+				fetch( ajaxurl + ( -1 === ajaxurl.indexOf( '?' ) ? '?' : '&' ) + params.toString(), { credentials: 'same-origin' } );
+				notice.style.display = 'none';
 			} );
 			</script>
 			<?php

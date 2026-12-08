@@ -6,6 +6,11 @@
  * @subpackage Woo_Gallery_Slider/public
  */
 
+// don't call the file directly.
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /**
  * Public settings class
  */

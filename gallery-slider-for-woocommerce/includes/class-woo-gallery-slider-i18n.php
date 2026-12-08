@@ -11,6 +11,11 @@
  * @author     ShapedPlugin <support@shapedplugin.com>
  */
 
+// don't call the file directly.
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /**
  * Woo_Gallery_Slider_i18n
  */

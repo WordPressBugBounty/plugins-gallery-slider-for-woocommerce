@@ -23,7 +23,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * gallery of the unsaved settings into it (`LivePreview/Product/`). The
  * admin bar and the site header and footer are left out, and the gallery
  * script doesn't load (the dashboard runs its own engine on the frame); the
- * gallery stylesheets and jQuery do.
+ * gallery stylesheets do.
  *
  * @since 4.0.0
  */
@@ -54,7 +54,9 @@ class Woo_Gallery_Slider_Preview_Frame {
 		// After the gallery assets are enqueued (Woo_Gallery_Slider_Public, 94).
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_assets' ), 100 );
 		add_filter( 'render_block_core/template-part', array( $this, 'hide_template_part' ), 10, 2 );
+		add_filter( 'enqueue_empty_block_content_assets', array( $this, 'keep_template_part_assets' ), 10, 2 );
 		add_action( 'wp_head', array( $this, 'print_styles' ) );
+		add_action( 'wp', array( $this, 'add_audio_slots' ) );
 	}
 
 	/**
@@ -139,7 +141,6 @@ class Woo_Gallery_Slider_Preview_Frame {
 			return;
 		}
 		wp_dequeue_script( 'gallery-slider-for-woocommerce' );
-		wp_enqueue_script( 'jquery' );
 
 		$settings = get_option( 'wcgs_settings', array() );
 		$enabled  = function ( $key ) use ( $settings ) {
@@ -180,6 +181,23 @@ class Woo_Gallery_Slider_Preview_Frame {
 	}
 
 	/**
+	 * Keep the scripts and styles of the header and footer parts that the
+	 * frame leaves out. Since WordPress 6.9 a block that renders empty loses
+	 * the assets enqueued while it rendered, but a block inside the part may
+	 * already have printed markup elsewhere: WooCommerce's Mini-Cart queues
+	 * its drawer for `wp_footer`, and without the Mini-Cart script module
+	 * that drawer throws Interactivity API errors in the frame.
+	 *
+	 * @since 4.1.0
+	 * @param bool   $enqueue    Whether to enqueue the assets of a block with no content.
+	 * @param string $block_name Block name.
+	 * @return bool
+	 */
+	public function keep_template_part_assets( $enqueue, $block_name ) {
+		return 'core/template-part' === $block_name && self::is_preview() ? true : $enqueue;
+	}
+
+	/**
 	 * Frame styles. Classic themes print their header with the document head
 	 * (`header.php`), so their usual header and footer elements are hidden.
 	 * Without them the content would touch the frame's edges, so 24px of
@@ -193,5 +211,19 @@ class Woo_Gallery_Slider_Preview_Frame {
 			return;
 		}
 		echo '<style id="wcgs-preview-frame-css">body>header,body>footer,#masthead,#colophon,.site-header,.site-footer,.woocommerce-store-notice{display:none!important}body::before,body::after{content:"";display:block;clear:both;height:24px}</style>' . "\n";
+	}
+
+	/**
+	 * Product Audio: every summary placement gets its slot (hidden while
+	 * empty), so the dashboard can mount the player of the unsaved settings
+	 * at any of them.
+	 *
+	 * @since 4.1.0
+	 */
+	public function add_audio_slots() {
+		if ( ! self::is_preview() ) {
+			return;
+		}
+		Woo_Gallery_Slider_Product_Audio::add_slot_hooks( array_keys( Woo_Gallery_Slider_Product_Audio::SLOTS ) );
 	}
 }

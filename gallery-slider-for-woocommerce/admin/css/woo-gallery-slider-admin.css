@@ -1,11 +1,8 @@
 /**
- * Admin CSS of the product edit screen (variation image gallery, layout box,
- * media modal video fields).
+ * Admin CSS of the product edit screen (variation image gallery, layout box)
+ * and of an image's video fields in the media modal. Product screens load it,
+ * and so does every media modal and the attachment edit screen.
  */
-.compat-field-wcgs_video .field input {
-  padding-right: 25px;
-}
-
 .wcgs-gallery-items {
   display: grid;
   grid-template-columns: 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr;
@@ -110,49 +107,6 @@
   border-top: 1px solid #eee;
 }
 
-.compat-field-wcgs_notice .label {
-  display: none;
-}
-
-.compat-field-wcgs_notice .field {
-  width: 100%;
-}
-
-.compat-field-wcgs_video .label span {
-  text-align: left;
-}
-
-.compat-field-wcgs_video {
-  position: relative;
-}
-
-.compat-field-wcgs_notice h2 {
-  text-transform: capitalize;
-}
-
-
-.compat-field-wcgs_video:before {
-  content: '\f236';
-  font-family: dashicons;
-  font-size: 18px;
-  background-color: #fff;
-  color: #007cba;
-  position: absolute;
-  top: 50%;
-  -webkit-transform: translateY(-50%);
-  transform: translateY(-50%);
-  right: 7px;
-  height: 70%;
-  width: 10px;
-  display: -webkit-box;
-  display: -ms-flexbox;
-  display: flex;
-  -webkit-box-align: center;
-  -ms-flex-align: center;
-  align-items: center;
-  padding: 0 5px;
-}
-
 .wcgs-video-icons {
   position: absolute;
   top: 50%;
@@ -215,4 +169,72 @@
 #variable_product_options .wc-variation-gallery-field__hero.wcgs-has-video .wc-variation-gallery-field__badge,
 #variable_product_options .wc-variation-gallery-field__hero.wcgs-has-video .wc-variation-gallery-replace {
   z-index: 2;
+}
+
+/*
+ * Video fields of an image's attachment details: "Reno Product Gallery Video"
+ * and Video Link. The heading sets its own type and size, so h2 rules from the
+ * theme or other plugins can't restyle it. #poststuff beats core's
+ * `#poststuff h2` on the attachment edit screen.
+ *
+ * The layout rules apply only in the media modal (.compat-item). The attachment
+ * edit screen lays the fields out as a real table, where hiding the heading's
+ * label cell would shift it into the label column and push the labels aside.
+ */
+.compat-item .compat-field-wcgs_notice .label {
+  display: none;
+}
+
+.compat-item .compat-field-wcgs_notice .field {
+  width: 100%;
+}
+
+.compat-attachment-fields .compat-field-wcgs_notice h2.wcgs-video,
+#poststuff .compat-field-wcgs_notice h2.wcgs-video {
+  margin: 24px 0 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #646970;
+  font-size: 12px;
+  font-weight: 600;
+  font-style: normal;
+  line-height: 1.5;
+  letter-spacing: normal;
+  text-align: start;
+  text-transform: none;
+}
+
+.compat-field-wcgs_video {
+  position: relative;
+}
+
+.compat-field-wcgs_video .label span {
+  text-align: left;
+}
+
+.compat-field-wcgs_video .field input {
+  padding-right: 25px;
+}
+
+.compat-field-wcgs_video:before {
+  content: '\f236';
+  font-family: dashicons;
+  font-size: 18px;
+  background-color: #fff;
+  color: #007cba;
+  position: absolute;
+  top: 50%;
+  -webkit-transform: translateY(-50%);
+  transform: translateY(-50%);
+  right: 7px;
+  height: 70%;
+  width: 10px;
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-align: center;
+  -ms-flex-align: center;
+  align-items: center;
+  padding: 0 5px;
 }

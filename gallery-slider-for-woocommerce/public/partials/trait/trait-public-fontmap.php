@@ -1,4 +1,15 @@
 <?php
+/**
+ * Icon font code points for the navigation arrows.
+ *
+ * @package Woo_Gallery_Slider
+ */
+
+// don't call the file directly.
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 trait WCGS_Public_fontmap {
 
 	/**
@@ -47,7 +58,7 @@ trait WCGS_Public_fontmap {
 			'\e81a',
 			'\e815',
 		),
-		'right_outline'         => array(
+		'right_outline'      => array(
 			'\e817',
 			'\e807',
 		),

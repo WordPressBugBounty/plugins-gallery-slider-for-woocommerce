@@ -9,6 +9,15 @@
  * @subpackage Woo_Gallery_Slider/admin
  * @author     ShapedPlugin <support@shapedplugin.com>
  */
+
+// don't call the file directly.
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Schedules the weekly gallery cache sweep.
+ */
 class Woo_Gallery_Slider_Cron {
 
 	/**

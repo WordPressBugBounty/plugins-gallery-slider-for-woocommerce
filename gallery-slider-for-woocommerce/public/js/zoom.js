@@ -32,10 +32,408 @@ window.requestAnimFrame = (function(){
     } else return false;
   }
 
-  (function ($) {
-    //Compatibility between old and new versions of jQuery
-    $.fn.xon = $.fn.on || $.fn.bind;
-    $.fn.xoff = $.fn.off || $.fn.bind;
+  (function () {
+    /*
+     * DOM helpers. xZoom was a jQuery plugin; each helper below does what the
+     * jQuery call it replaces did (jQuery 3.7, as WordPress ships it), so the
+     * sizes, positions, inline styles and fades come out the same.
+     */
+    var pnum = (/[+-]?(?:\d*\.|)\d+(?:[eE][+-]?\d+|)/).source;
+    var rcssNum = new RegExp('^(?:([+-])=|)(' + pnum + ')([a-z%]*)$', 'i');
+    var rnumnonpx = new RegExp('^(' + pnum + ')(?!px)[a-z%]+$', 'i');
+    var rdisplayswap = /^(none|table(?!-c[ea]).+)/;
+    var cssExpand = ['Top', 'Right', 'Bottom', 'Left'];
+    var cssPrefixes = ['Webkit', 'Moz', 'ms'];
+    var emptyStyle = document.createElement('div').style;
+    var vendorProps = {};
+    var defaultDisplayMap = {};
+    // jQuery.cssNumber: properties a bare number is set on without 'px'.
+    var cssNumber = {
+      animationIterationCount: true, aspectRatio: true, borderImageSlice: true, columnCount: true,
+      flexGrow: true, flexShrink: true, fontWeight: true, gridArea: true, gridColumn: true,
+      gridColumnEnd: true, gridColumnStart: true, gridRow: true, gridRowEnd: true, gridRowStart: true,
+      lineHeight: true, opacity: true, order: true, orphans: true, scale: true, widows: true,
+      zIndex: true, zoom: true, fillOpacity: true, floodOpacity: true, stopOpacity: true,
+      strokeMiterlimit: true, strokeOpacity: true
+    };
+
+    function camelCase(string) {
+      return string.replace(/^-ms-/, 'ms-').replace(/-([a-z])/g, function (all, letter) {
+        return letter.toUpperCase();
+      });
+    }
+
+    function finalPropName(name) {
+      var capName, i;
+      if (vendorProps[name]) return vendorProps[name];
+      if (name in emptyStyle) return name;
+      capName = name[0].toUpperCase() + name.slice(1);
+      i = cssPrefixes.length;
+      while (i--) {
+        if ((cssPrefixes[i] + capName) in emptyStyle) return vendorProps[name] = cssPrefixes[i] + capName;
+      }
+      return vendorProps[name] = name;
+    }
+
+    function getStyles(elem) {
+      var view = elem.ownerDocument.defaultView;
+      if (!view || !view.opener) view = window;
+      return view.getComputedStyle(elem);
+    }
+
+    // A computed style; a detached element gives its inline style (jQuery curCSS).
+    function curCSS(elem, name, computed) {
+      var ret;
+      computed = computed || getStyles(elem);
+      if (computed) {
+        ret = computed.getPropertyValue(name) || computed[name];
+        if (ret === '' && !elem.isConnected) ret = elem.style[name];
+      }
+      return ret !== undefined ? ret + '' : ret;
+    }
+
+    // $(elem).css(name): the computed value, as a string.
+    function xcssGet(elem, name, styles) {
+      var origName = camelCase(name), val = curCSS(elem, finalPropName(origName), styles);
+      if (origName === 'opacity' && val === '') val = '1';
+      return val;
+    }
+
+    // jQuery.css(elem, name, true): a number, 0 when not numeric.
+    function xcssNum(elem, name, styles) {
+      return parseFloat(xcssGet(elem, name, styles)) || 0;
+    }
+
+    function swap(elem, options, callback) {
+      var ret, name, old = {};
+      for (name in options) {
+        old[name] = elem.style[name];
+        elem.style[name] = options[name];
+      }
+      ret = callback.call(elem);
+      for (name in options) elem.style[name] = old[name];
+      return ret;
+    }
+
+    function boxModelAdjustment(elem, dimension, box, isBorderBox, styles, computedVal) {
+      var i = dimension === 'width' ? 1 : 0, extra = 0, delta = 0, marginDelta = 0;
+      if (box === (isBorderBox ? 'border' : 'content')) return 0;
+      for (; i < 4; i += 2) {
+        if (box === 'margin') marginDelta += xcssNum(elem, box + cssExpand[i], styles);
+        if (!isBorderBox) {
+          delta += xcssNum(elem, 'padding' + cssExpand[i], styles);
+          if (box !== 'padding') {
+            delta += xcssNum(elem, 'border' + cssExpand[i] + 'Width', styles);
+          } else {
+            extra += xcssNum(elem, 'border' + cssExpand[i] + 'Width', styles);
+          }
+        } else {
+          if (box === 'content') delta -= xcssNum(elem, 'padding' + cssExpand[i], styles);
+          if (box !== 'margin') delta -= xcssNum(elem, 'border' + cssExpand[i] + 'Width', styles);
+        }
+      }
+      if (!isBorderBox && computedVal >= 0) {
+        delta += Math.max(0, Math.ceil(
+          elem['offset' + dimension[0].toUpperCase() + dimension.slice(1)] - computedVal - delta - extra - 0.5
+        )) || 0;
+      }
+      return delta + marginDelta;
+    }
+
+    function getWidthOrHeight(elem, dimension, extra) {
+      var styles = getStyles(elem),
+        isBorderBox = !!extra && xcssGet(elem, 'boxSizing', styles) === 'border-box',
+        valueIsBorderBox = isBorderBox,
+        val = curCSS(elem, dimension, styles),
+        offsetProp = 'offset' + dimension[0].toUpperCase() + dimension.slice(1);
+
+      if (rnumnonpx.test(val)) {
+        if (!extra) return val;
+        val = 'auto';
+      }
+      if ((val === 'auto' || !parseFloat(val) && xcssGet(elem, 'display', styles) === 'inline') && elem.getClientRects().length) {
+        isBorderBox = xcssGet(elem, 'boxSizing', styles) === 'border-box';
+        valueIsBorderBox = offsetProp in elem;
+        if (valueIsBorderBox) val = elem[offsetProp];
+      }
+      val = parseFloat(val) || 0;
+      return (val + boxModelAdjustment(elem, dimension, extra || (isBorderBox ? 'border' : 'content'), valueIsBorderBox, styles, val)) + 'px';
+    }
+
+    // The width/height css hook: a hidden element is measured shown.
+    function xcssDim(elem, dimension, extra) {
+      if (rdisplayswap.test(xcssGet(elem, 'display')) && (!elem.getClientRects().length || !elem.getBoundingClientRect().width)) {
+        return swap(elem, {position: 'absolute', visibility: 'hidden', display: 'block'}, function () {
+          return getWidthOrHeight(elem, dimension, extra);
+        });
+      }
+      return getWidthOrHeight(elem, dimension, extra);
+    }
+
+    // $(elem).width() / .height() (box 'content'), .outerWidth() / .outerHeight() (box 'border').
+    // On the window: the viewport without the scrollbar.
+    function xsize(elem, dimension, box) {
+      if (!elem) return;
+      if (elem.window === elem) return elem.document.documentElement['client' + (dimension === 'width' ? 'Width' : 'Height')];
+      return parseFloat(xcssDim(elem, dimension, box || 'content'));
+    }
+    function xwidth(elem) { return xsize(elem, 'width'); }
+    function xheight(elem) { return xsize(elem, 'height'); }
+    function xouterWidth(elem) { return xsize(elem, 'width', 'border'); }
+    function xouterHeight(elem) { return xsize(elem, 'height', 'border'); }
+
+    function setPositiveNumber(value, subtract) {
+      var matches = rcssNum.exec(value);
+      return matches ? Math.max(0, matches[2] - (subtract || 0)) + (matches[3] || 'px') : value;
+    }
+
+    // $(elem).css(name, value); extra 'content' is $(elem).width(value) / .height(value).
+    function xstyle(elem, name, value, extra) {
+      var origName = camelCase(name), type = typeof value, styles, isBorderBox, subtract, matches;
+      name = finalPropName(origName);
+      if (value == null || value !== value) return;
+      if (type === 'number') value += cssNumber[origName] ? '' : 'px';
+      if (origName === 'width' || origName === 'height') {
+        styles = getStyles(elem);
+        isBorderBox = !!extra && xcssGet(elem, 'boxSizing', styles) === 'border-box';
+        subtract = extra ? boxModelAdjustment(elem, origName, extra, isBorderBox, styles) : 0;
+        if (subtract && (matches = rcssNum.exec(value)) && (matches[3] || 'px') !== 'px') {
+          elem.style[origName] = value;
+          value = xcssDim(elem, origName);
+        }
+        value = setPositiveNumber(value, subtract);
+      }
+      elem.style[name] = value;
+    }
+
+    // $(elem).css({...}).
+    function xcss(elem, props) {
+      for (var name in props) xstyle(elem, name, props[name]);
+    }
+
+    // $(elem).offset().
+    function xoffset(elem) {
+      var rect, win;
+      if (!elem.getClientRects().length) return {top: 0, left: 0};
+      rect = elem.getBoundingClientRect();
+      win = elem.ownerDocument.defaultView;
+      return {top: rect.top + win.pageYOffset, left: rect.left + win.pageXOffset};
+    }
+
+    // $(elem).position().
+    function xposition(elem) {
+      var offsetParent, offset, doc, parentOffset = {top: 0, left: 0};
+      if (xcssGet(elem, 'position') === 'fixed') {
+        offset = elem.getBoundingClientRect();
+      } else {
+        offset = xoffset(elem);
+        doc = elem.ownerDocument;
+        offsetParent = elem.offsetParent || doc.documentElement;
+        while (offsetParent && (offsetParent === doc.body || offsetParent === doc.documentElement) && xcssGet(offsetParent, 'position') === 'static') {
+          offsetParent = offsetParent.parentNode;
+        }
+        if (offsetParent && offsetParent !== elem && offsetParent.nodeType === 1) {
+          parentOffset = xoffset(offsetParent);
+          parentOffset.top += xcssNum(offsetParent, 'borderTopWidth');
+          parentOffset.left += xcssNum(offsetParent, 'borderLeftWidth');
+        }
+      }
+      return {
+        top: offset.top - parentOffset.top - xcssNum(elem, 'marginTop'),
+        left: offset.left - parentOffset.left - xcssNum(elem, 'marginLeft')
+      };
+    }
+
+    // $(elem).parent(): null for none (or a fragment).
+    function xparent(elem) {
+      var parent = elem.parentNode;
+      return parent && parent.nodeType !== 11 ? parent : null;
+    }
+
+    // $(parent).append(child): nothing when there is no parent.
+    function xappendTo(parent, child) {
+      if (parent) parent.appendChild(child);
+    }
+
+    // $(elem).attr(name): undefined when missing.
+    function xattr(elem, name) {
+      var ret = elem.getAttribute(name);
+      return ret == null ? undefined : ret;
+    }
+
+    // $(elem).attr(name, value): undefined sets nothing, null removes.
+    function xsetAttr(elem, name, value) {
+      if (value === undefined) return;
+      if (value === null) elem.removeAttribute(name); else elem.setAttribute(name, value + '');
+    }
+
+    function xclasses(value) {
+      return typeof value === 'string' ? value.match(/[^\x20\t\r\n\f]+/g) || [] : [];
+    }
+    function xaddClass(elem, value) {
+      var classes = xclasses(value);
+      for (var i = 0; i < classes.length; i++) elem.classList.add(classes[i]);
+    }
+    function xremoveClass(elem, value) {
+      var classes = xclasses(value);
+      for (var i = 0; i < classes.length; i++) elem.classList.remove(classes[i]);
+    }
+
+    // $.extend({}, ...): undefined values are skipped.
+    function xextend(target) {
+      var i, name, options, copy;
+      for (i = 1; i < arguments.length; i++) {
+        if ((options = arguments[i]) == null) continue;
+        for (name in options) {
+          copy = options[name];
+          if (name === '__proto__' || target === copy) continue;
+          if (copy !== undefined) target[name] = copy;
+        }
+      }
+      return target;
+    }
+
+    /*
+     * Fades: jQuery's fadeTo() / fadeOut(). Each element has its own queue,
+     * so a fade waits for the one before it; the opacity tweens with the
+     * "swing" easing over the duration; fadeOut() ends with display none and
+     * the inline opacity put back.
+     */
+    function isHiddenWithinTree(elem) {
+      return elem.style.display === 'none' || elem.style.display === '' && elem.isConnected && xcssGet(elem, 'display') === 'none';
+    }
+
+    function getDefaultDisplay(elem) {
+      var temp, doc = elem.ownerDocument, nodeName = elem.nodeName, display = defaultDisplayMap[nodeName];
+      if (display) return display;
+      temp = doc.body.appendChild(doc.createElement(nodeName));
+      display = xcssGet(temp, 'display');
+      temp.parentNode.removeChild(temp);
+      if (display === 'none') display = 'block';
+      defaultDisplayMap[nodeName] = display;
+      return display;
+    }
+
+    // jQuery showHide(): show or hide, remembering the display a hide overwrote.
+    function showHide(elem, show) {
+      var value = null, display = elem.style.display;
+      if (show) {
+        if (display === 'none') {
+          value = elem.wcgs_xzoom_display || null;
+          if (!value) elem.style.display = '';
+        }
+        if (elem.style.display === '' && isHiddenWithinTree(elem)) value = getDefaultDisplay(elem);
+      } else if (display !== 'none') {
+        value = 'none';
+        elem.wcgs_xzoom_display = display;
+      }
+      if (value != null) elem.style.display = value;
+    }
+
+    function xqueue(elem, fn) {
+      var queue = elem.wcgs_xzoom_fx || (elem.wcgs_xzoom_fx = []);
+      queue.push(fn);
+      if (queue[0] !== 'inprogress') xdequeue(elem);
+    }
+
+    function xdequeue(elem) {
+      var queue = elem.wcgs_xzoom_fx || [], fn = queue.shift();
+      if (fn === 'inprogress') fn = queue.shift();
+      if (fn) {
+        queue.unshift('inprogress');
+        fn.call(elem);
+      }
+    }
+
+    function xanimate(elem, value, duration, callback) {
+      xqueue(elem, function () {
+        var hide = value === 'hide', hidden = hide && isHiddenWithinTree(elem), orig, tween = null, parts, result,
+          startTime = Date.now();
+
+        // A hide of a hidden element only waits for its callback.
+        if (!hidden) {
+          if (hide) orig = elem.style.opacity;
+          result = parseFloat(xcssGet(elem, 'opacity'));
+          tween = {start: !result ? 0 : result};
+          parts = rcssNum.exec(hide ? 0 : value);
+          tween.end = parts ? +parts[2] : value;
+        }
+
+        function tick() {
+          var remaining = Math.max(0, startTime + duration - Date.now()),
+            percent = 1 - (remaining / duration || 0),
+            eased;
+          if (tween) {
+            eased = duration ? 0.5 - Math.cos(percent * Math.PI) / 2 : percent;
+            xstyle(elem, 'opacity', ((tween.end - tween.start) * eased + tween.start) + '');
+            if (percent < 1) return true;
+          }
+          if (hide && !hidden) {
+            showHide(elem, false);
+            xstyle(elem, 'opacity', orig);
+          }
+          if (typeof callback === 'function') callback.call(elem);
+          xdequeue(elem);
+          return false;
+        }
+
+        (function schedule() {
+          if (tick()) {
+            if (document.hidden === false && window.requestAnimationFrame) window.requestAnimationFrame(schedule);
+            else window.setTimeout(schedule, 13);
+          }
+        })();
+      });
+    }
+
+    // $(elem).fadeTo(duration, opacity).
+    function xfadeTo(elem, duration, to, callback) {
+      if (isHiddenWithinTree(elem)) {
+        xstyle(elem, 'opacity', 0);
+        showHide(elem, true);
+      }
+      xanimate(elem, to, duration, callback);
+    }
+
+    // $(elem).fadeOut(duration, callback).
+    function xfadeOut(elem, duration, callback) {
+      xanimate(elem, 'hide', duration, callback);
+    }
+
+    /*
+     * $(elem).on(type, fn) for the zoom's own elements. jQuery's .remove()
+     * dropped the handlers and the fade queue of everything it removed (even
+     * an already detached element), so a late `load` of an image whose zoom
+     * was closed did nothing; xremoveNode() does the same.
+     */
+    function xon(elem, type, fn) {
+      elem.addEventListener(type, fn);
+      (elem.wcgs_xzoom_events || (elem.wcgs_xzoom_events = [])).push([type, fn]);
+    }
+
+    function xcleanData(elem) {
+      var events = elem.wcgs_xzoom_events, i;
+      if (events) {
+        for (i = 0; i < events.length; i++) elem.removeEventListener(events[i][0], events[i][1]);
+      }
+      delete elem.wcgs_xzoom_events;
+      delete elem.wcgs_xzoom_fx;
+      delete elem.wcgs_xzoom_display;
+    }
+
+    // $(elem).remove().
+    function xremoveNode(elem) {
+      var all = elem.getElementsByTagName('*'), i;
+      xcleanData(elem);
+      for (i = 0; i < all.length; i++) xcleanData(all[i]);
+      if (elem.parentNode) elem.parentNode.removeChild(elem);
+    }
+
+    // $(position) for a '#ID' zoom position.
+    function xfind(selector) {
+      var match = /^#([\w-]+)$/.exec(selector);
+      return match ? document.getElementById(match[1]) : document.querySelector(selector);
+    }
 
     function xobject(mObj, opts) {
       //Properties
@@ -58,18 +456,18 @@ window.requestAnimFrame = (function(){
 
       this.adaptive = function() {
         if (osw == 0 || osh == 0) {
-          mObj.css('width', '');
-          mObj.css('height', '');
-          osw = mObj.width();
-          osh = mObj.height();
+          xstyle(mObj, 'width', '');
+          xstyle(mObj, 'height', '');
+          osw = xwidth(mObj);
+          osh = xheight(mObj);
         }
 
         xremove();
-        wsw = $(window).width();
-        wsh = $(window).height();
+        wsw = xwidth(window);
+        wsh = xheight(window);
 
-        tsw = mObj.width();
-        tsh = mObj.height();
+        tsw = xwidth(mObj);
+        tsh = xheight(mObj);
 
         var update = false;
         if (osw>wsw || osh>wsh) update = true;
@@ -77,9 +475,9 @@ window.requestAnimFrame = (function(){
         if (tsw > osw) tsw = osw;
         if (tsh > osh) tsh = osh;
         if (update) {
-          mObj.width('100%');
+          xstyle(mObj, 'width', '100%', 'content');
         } else {
-          if (osw != 0) mObj.width(osw);
+          if (osw != 0) xstyle(mObj, 'width', osw, 'content');
         }
         if (oposition != 'fullscreen') if (adaptive_position_fit()) current.options.position = oposition; else current.options.position = current.options.mposition;
         if (!current.options.lensReverse) reverse = current.options.adaptiveReverse && current.options.position == current.options.mposition;
@@ -94,13 +492,13 @@ window.requestAnimFrame = (function(){
       }
 
       function adaptive_position_fit() {
-        var moffset = mObj.offset();
+        var moffset = xoffset(mObj);
 
         if (current.options.zoomWidth == 'auto') mw = tsw; else mw = current.options.zoomWidth; //tsw/osw * current.options.zoomWidth;
         if (current.options.zoomHeight == 'auto') mh = tsh; else mh = current.options.zoomHeight; //tsw/osh * current.options.zoomHeight;
 
-        if (current.options.position.substr(0,1) == '#') xzoomID = $(current.options.position); else xzoomID.length = 0;
-        if (xzoomID.length != 0) return true;
+        if (current.options.position.substr(0,1) == '#') xzoomID = xfind(current.options.position); else xzoomID = null;
+        if (xzoomID) return true;
 
         switch(oposition) {
           case 'lens':
@@ -136,8 +534,10 @@ window.requestAnimFrame = (function(){
       }
 
       this.xscroll = function(event) {
-        mx = event.pageX || event.originalEvent.pageX;
-        my = event.pageY || event.originalEvent.pageY;
+        // A native event is its own original event.
+        var oevent = event.originalEvent || event;
+        mx = event.pageX || oevent.pageX;
+        my = event.pageY || oevent.pageY;
 
         event.preventDefault();
 
@@ -145,7 +545,7 @@ window.requestAnimFrame = (function(){
           scale = event.xscale;
           xscale(mx, my);
         } else {
-          var delta = -event.originalEvent.detail || event.originalEvent.wheelDelta || event.xdelta;
+          var delta = -oevent.detail || oevent.wheelDelta || event.xdelta;
           var x = mx;
           var y = my;
           if (ie) {
@@ -166,24 +566,24 @@ window.requestAnimFrame = (function(){
           //this function must be called before set_lens()
           lw = lh = Math.max(lw, lh);
           var radius = (lw + Math.max(ltc,llc) * 2) / 2;
-          lens.css({'-moz-border-radius': radius, '-webkit-border-radius': radius, 'border-radius': radius});
+          xcss(lens, {'-moz-border-radius': radius, '-webkit-border-radius': radius, 'border-radius': radius});
         }
       }
 
       function lensOutput(x, y, sx, sy) {
         if (current.options.position == 'lens') {
           if (! current.options.rootOutput) {
-            var moffset = mObj.offset();
+            var moffset = xoffset(mObj);
             sleft = moffset.left;
             stop = moffset.top;
           }
-          imgObj.css({top: -(y-stop) * cofy + (lh / 2), left: -(x-sleft) * cofx + (lw / 2)});
+          xcss(imgObj, {top: -(y-stop) * cofy + (lh / 2), left: -(x-sleft) * cofx + (lw / 2)});
           if (current.options.bg) {
-            lens.css({'background-image': 'url('+imgObj.attr('src')+')', 'background-repeat': 'no-repeat', 'background-position': (-(x-sleft) * cofx + (lw / 2))+'px '+(-(y-stop) * cofy + (lh / 2))+'px'});
-            if (sx && sy) lens.css({'background-size': sx+'px '+sy+'px'});
+            xcss(lens, {'background-image': 'url('+xattr(imgObj, 'src')+')', 'background-repeat': 'no-repeat', 'background-position': (-(x-sleft) * cofx + (lw / 2))+'px '+(-(y-stop) * cofy + (lh / 2))+'px'});
+            if (sx && sy) xcss(lens, {'background-size': sx+'px '+sy+'px'});
           }
         } else {
-          imgObj.css({top: -lt * cofy, left: -ll * cofx});
+          xcss(imgObj, {top: -lt * cofy, left: -ll * cofx});
         }
       }
 
@@ -220,13 +620,13 @@ window.requestAnimFrame = (function(){
           lensShape();
           set_lens(x, y);
 
-          imgObj.width(iw);
-          imgObj.height(ih);
-          lens.width(lw);
-          lens.height(lh);
+          xstyle(imgObj, 'width', iw, 'content');
+          xstyle(imgObj, 'height', ih, 'content');
+          xstyle(lens, 'width', lw, 'content');
+          xstyle(lens, 'height', lh, 'content');
 
-          lens.css({top: lt - ltc, left: ll - llc});
-          lensImg.css({top: -lt, left: -ll});
+          xcss(lens, {top: lt - ltc, left: ll - llc});
+          xcss(lensImg, {top: -lt, left: -ll});
           lensOutput(x, y, iw, ih);
         }
       }
@@ -255,14 +655,14 @@ window.requestAnimFrame = (function(){
         lensShape();
         set_lens(x, y);
 
-        imgObj.width(sx);
-        imgObj.height(sy);
+        xstyle(imgObj, 'width', sx, 'content');
+        xstyle(imgObj, 'height', sy, 'content');
 
-        lens.width(lw);
-        lens.height(lh);
+        xstyle(lens, 'width', lw, 'content');
+        xstyle(lens, 'height', lh, 'content');
 
-        lens.css({top: lt - ltc, left: ll - llc});
-        lensImg.css({top: -lt, left: -ll});
+        xcss(lens, {top: lt - ltc, left: ll - llc});
+        xcss(lensImg, {top: -lt, left: -ll});
 
         set_lens(x2, y2);
         lensOutput(x, y, sx, sy);
@@ -283,7 +683,7 @@ window.requestAnimFrame = (function(){
           x -= sleft;
           y -= stop;
         } else {
-          var moffset = mObj.offset();
+          var moffset = xoffset(mObj);
           x -= moffset.left;
           y -= moffset.top;
         }
@@ -302,26 +702,26 @@ window.requestAnimFrame = (function(){
       }
 
       function xremove() {
-        if (typeof source != "undefined") source.remove();
-        if (typeof preview != "undefined") preview.remove();
-        if (typeof caption_container != "undefined") caption_container.remove();
+        if (typeof source != "undefined") xremoveNode(source);
+        if (typeof preview != "undefined") xremoveNode(preview);
+        if (typeof caption_container != "undefined") xremoveNode(caption_container);
       }
 
       function prepare_zoom(x, y) {
         if (current.options.position == 'fullscreen') {
-          sw = $(window).width();
-          sh = $(window).height();
+          sw = xwidth(window);
+          sh = xheight(window);
         } else {
-          sw = mObj.width();
-          sh = mObj.height();
+          sw = xwidth(mObj);
+          sh = xheight(mObj);
         }
 
-        loading.css({top: sh / 2 - loading.height() / 2, left: sw / 2 - loading.width() / 2});
+        xcss(loading, {top: sh / 2 - xheight(loading) / 2, left: sw / 2 - xwidth(loading) / 2});
 
         if (current.options.rootOutput || current.options.position == 'fullscreen') {
-          moffset = mObj.offset();
+          moffset = xoffset(mObj);
         } else {
-          moffset = mObj.position();
+          moffset = xposition(mObj);
         }
 
         //Round
@@ -368,11 +768,11 @@ window.requestAnimFrame = (function(){
         }
 
         //Correct source position
-        stop -= source.outerHeight() / 2;
-        sleft -= source.outerWidth() / 2;
+        stop -= xouterHeight(source) / 2;
+        sleft -= xouterWidth(source) / 2;
 
-        if (current.options.position.substr(0,1) == '#') xzoomID = $(current.options.position); else xzoomID.length = 0;
-        if (xzoomID.length == 0 && current.options.position != 'inside' && current.options.position!= 'fullscreen') {
+        if (current.options.position.substr(0,1) == '#') xzoomID = xfind(current.options.position); else xzoomID = null;
+        if (!xzoomID && current.options.position != 'inside' && current.options.position!= 'fullscreen') {
 
           if (!current.options.adaptive || !osw || !osh) {osw = sw; osh = sh;}
           if (current.options.zoomWidth == 'auto') mw = sw; else mw = current.options.zoomWidth; //sw/osw * current.options.zoomWidth;
@@ -382,54 +782,54 @@ window.requestAnimFrame = (function(){
           mtop += current.options.Yoffset;
           mleft += current.options.Xoffset;
 
-          preview.css({width: mw + 'px', height: mh + 'px', top: mtop, left: mleft});
-          if (current.options.position != 'lens') parent.append(preview);
+          xcss(preview, {width: mw + 'px', height: mh + 'px', top: mtop, left: mleft});
+          if (current.options.position != 'lens') xappendTo(parent, preview);
         } else if (current.options.position == 'inside' || current.options.position == 'fullscreen') {
           mw = sw;
           mh = sh;
 
-          preview.css({width: mw + 'px', height: mh + 'px'});
-          source.append(preview);
+          xcss(preview, {width: mw + 'px', height: mh + 'px'});
+          source.appendChild(preview);
         } else {
-          mw = xzoomID.width();
-          mh = xzoomID.height();
+          mw = xwidth(xzoomID);
+          mh = xheight(xzoomID);
 
           if (current.options.rootOutput) {
-            mtop = xzoomID.offset().top;
-            mleft = xzoomID.offset().left;
+            mtop = xoffset(xzoomID).top;
+            mleft = xoffset(xzoomID).left;
 
-            parent.append(preview);
+            xappendTo(parent, preview);
           } else {
-            mtop = xzoomID.position().top;
-            mleft = xzoomID.position().left;
+            mtop = xposition(xzoomID).top;
+            mleft = xposition(xzoomID).left;
 
-            xzoomID.parent().append(preview);
+            xappendTo(xparent(xzoomID), preview);
           }
 
-          mtop += (xzoomID.outerHeight() - mh - preview.outerHeight()) / 2;
-          mleft += (xzoomID.outerWidth() - mw - preview.outerWidth()) / 2;
-          preview.css({width: mw + 'px', height: mh + 'px', top: mtop, left: mleft});
+          mtop += (xouterHeight(xzoomID) - mh - xouterHeight(preview)) / 2;
+          mleft += (xouterWidth(xzoomID) - mw - xouterWidth(preview)) / 2;
+          xcss(preview, {width: mw + 'px', height: mh + 'px', top: mtop, left: mleft});
         }
 
         if (current.options.title && title != '') {
           if (current.options.position == 'inside' || current.options.position == 'lens' || current.options.position == 'fullscreen') {
             ctop = mtop;
             cleft = mleft;
-            source.append(caption_container);
+            source.appendChild(caption_container);
           } else {
-            ctop = mtop + (preview.outerHeight()-mh)/2;
-            cleft = mleft + (preview.outerWidth()-mw)/2;
-            parent.append(caption_container);
+            ctop = mtop + (xouterHeight(preview)-mh)/2;
+            cleft = mleft + (xouterWidth(preview)-mw)/2;
+            xappendTo(parent, caption_container);
           }
-          caption_container.css({width: mw + 'px', height: mh + 'px', top: ctop, left: cleft});
+          xcss(caption_container, {width: mw + 'px', height: mh + 'px', top: ctop, left: cleft});
         }
 
-        source.css({width: sw + 'px', height: sh + 'px', top: stop, left: sleft});
-        tint.css({width: sw + 'px', height: sh + 'px'});
+        xcss(source, {width: sw + 'px', height: sh + 'px', top: stop, left: sleft});
+        xcss(tint, {width: sw + 'px', height: sh + 'px'});
         if (current.options.tint && (current.options.position != 'inside' && current.options.position != 'fullscreen'))
-          tint.css('background-color', current.options.tint)
+          xstyle(tint, 'background-color', current.options.tint)
         else if (ie) {
-          tint.css({'background-image': 'url('+mObj.attr('src')+')', 'background-color': '#fff'});
+          xcss(tint, {'background-image': 'url('+xattr(mObj, 'src')+')', 'background-color': '#fff'});
         }
 
         //Image object
@@ -437,40 +837,40 @@ window.requestAnimFrame = (function(){
 
         var timestamp = '';
         if (aie) timestamp = '?r='+(new Date()).getTime();
-        img.src = mObj.attr('xoriginal')+timestamp;
+        img.src = xattr(mObj, 'xoriginal')+timestamp;
 
-        imgObj = $(img);
-        imgObj.css('position', 'absolute');
+        imgObj = img;
+        xstyle(imgObj, 'position', 'absolute');
         //debug
         //imgObj.css('opacity', '0.5');
 
         img = new Image();
-        img.src = mObj.attr('src');
+        img.src = xattr(mObj, 'src');
 
-        lensImg = $(img);
-        lensImg.css('position', 'absolute');
-        lensImg.width(sw);
+        lensImg = img;
+        xstyle(lensImg, 'position', 'absolute');
+        xstyle(lensImg, 'width', sw, 'content');
 
         //Append image
         switch (current.options.position) {
           case 'fullscreen':
           case 'inside':
-            preview.append(imgObj);
+            preview.appendChild(imgObj);
           break;
           case 'lens':
-            lens.append(imgObj);
-            if (current.options.bg) imgObj.css({display: 'none'});
+            lens.appendChild(imgObj);
+            if (current.options.bg) xcss(imgObj, {display: 'none'});
           break;
           default:
-            preview.append(imgObj);
-            lens.append(lensImg);
+            preview.appendChild(imgObj);
+            lens.appendChild(lensImg);
         }
       }
 
       this.openzoom = function (event) {
           // Skip when a previous overlay is still live for this instance
           // (its mouseleave may have been swallowed by a loop DOM move).
-          if (typeof source != 'undefined' && source.parent().length) return;
+          if (typeof source != 'undefined' && xparent(source)) return;
 
           mx = event.pageX; my = event.pageY;
 
@@ -478,61 +878,63 @@ window.requestAnimFrame = (function(){
           scale = current.options.defaultScale; flag = false;
 
           //Source container
-          source = $('<div></div>');
-          if (current.options.sourceClass != '') source.addClass(current.options.sourceClass);
-          source.css('position', 'absolute');
+          source = document.createElement('div');
+          if (current.options.sourceClass != '') xaddClass(source, current.options.sourceClass);
+          xstyle(source, 'position', 'absolute');
 
           //Loading container
-          loading = $('<div></div>');
-          if (current.options.loadingClass != '') loading.addClass(current.options.loadingClass);
-          loading.css('position', 'absolute');
+          loading = document.createElement('div');
+          if (current.options.loadingClass != '') xaddClass(loading, current.options.loadingClass);
+          xstyle(loading, 'position', 'absolute');
 
-          tint = $('<div style="position: absolute; top: 0; left: 0;"  class="zoom-tint"></div>');
+          tint = document.createElement('div');
+          tint.setAttribute('style', 'position: absolute; top: 0; left: 0;');
+          tint.setAttribute('class', 'zoom-tint');
 
-          source.append(loading);
+          source.appendChild(loading);
 
           //Preview container
-          preview = $('<div></div>');
-          if (current.options.zoomClass != '' && current.options.position != 'fullscreen') preview.addClass(current.options.zoomClass);
-          preview.css({position: 'absolute', overflow: 'hidden', opacity: 1});
+          preview = document.createElement('div');
+          if (current.options.zoomClass != '' && current.options.position != 'fullscreen') xaddClass(preview, current.options.zoomClass);
+          xcss(preview, {position: 'absolute', overflow: 'hidden', opacity: 1});
 
           //Caption
           if (current.options.title && title != '') {
-            caption_container = $('<div></div>');
-            caption = $('<div></div>');
-            caption_container.css({position: 'absolute', opacity: 1});
-            if (current.options.titleClass) caption.addClass(current.options.titleClass);
-            caption.html('<span>'+title+'</span>');
-            caption_container.append(caption);
-            if (current.options.fadeIn) caption_container.css({opacity:0});
+            caption_container = document.createElement('div');
+            caption = document.createElement('div');
+            xcss(caption_container, {position: 'absolute', opacity: 1});
+            if (current.options.titleClass) xaddClass(caption, current.options.titleClass);
+            caption.innerHTML = '<span>'+title+'</span>';
+            caption_container.appendChild(caption);
+            if (current.options.fadeIn) xcss(caption_container, {opacity:0});
           }
 
           //Lens object
-          lens = $('<div></div>');
-          if (current.options.lensClass != '') lens.addClass(current.options.lensClass);
-          lens.css({position: 'absolute', overflow: 'hidden'});
+          lens = document.createElement('div');
+          if (current.options.lensClass != '') xaddClass(lens, current.options.lensClass);
+          xcss(lens, {position: 'absolute', overflow: 'hidden'});
 
           //Lens tint
           if (current.options.lens) {
-            lenstint = $('<div></div>');
-            lenstint.css({position: 'absolute', background: current.options.lens, opacity: current.options.lensOpacity, width: '100%', height: '100%', top: 0, left: 0, 'z-index': 9999});
-            lens.append(lenstint);
+            lenstint = document.createElement('div');
+            xcss(lenstint, {position: 'absolute', background: current.options.lens, opacity: current.options.lensOpacity, width: '100%', height: '100%', top: 0, left: 0, 'z-index': 9999});
+            lens.appendChild(lenstint);
           }
 
           prepare_zoom(mx, my);
 
           if (current.options.position != 'inside' && current.options.position != 'fullscreen') {
-            if (current.options.tint || ie) source.append(tint);
+            if (current.options.tint || ie) source.appendChild(tint);
 
             if (current.options.fadeIn) {
-              tint.css({opacity:0});
-              lens.css({opacity:0});
-              preview.css({opacity:0});
+              xcss(tint, {opacity:0});
+              xcss(lens, {opacity:0});
+              xcss(preview, {opacity:0});
             }
-            parent.append(source);
+            xappendTo(parent, source);
           } else {
-            if (current.options.fadeIn) preview.css({opacity:0});
-            parent.append(source);
+            if (current.options.fadeIn) xcss(preview, {opacity:0});
+            xappendTo(parent, source);
           }
 
           //Add event on mouse move
@@ -544,33 +946,34 @@ window.requestAnimFrame = (function(){
           //Correct preview
           switch(current.options.position) {
             case 'inside':
-              mtop -= (preview.outerHeight() - preview.height()) / 2;
-              mleft -= (preview.outerWidth() - preview.width()) / 2;
+              mtop -= (xouterHeight(preview) - xheight(preview)) / 2;
+              mleft -= (xouterWidth(preview) - xwidth(preview)) / 2;
             break;
             case 'top':
-              mtop -= preview.outerHeight() - preview.height();
-              mleft -= (preview.outerWidth() - preview.width()) / 2;
+              mtop -= xouterHeight(preview) - xheight(preview);
+              mleft -= (xouterWidth(preview) - xwidth(preview)) / 2;
             break;
             case 'left':
-              mtop -= (preview.outerHeight()  - preview.height()) / 2;
-              mleft -= preview.outerWidth() - preview.width();
+              mtop -= (xouterHeight(preview)  - xheight(preview)) / 2;
+              mleft -= xouterWidth(preview) - xwidth(preview);
             break;
             case 'bottom':
-              mleft -= (preview.outerWidth() - preview.width()) / 2;
+              mleft -= (xouterWidth(preview) - xwidth(preview)) / 2;
             break;
             case 'right':
-              mtop -= (preview.outerHeight() - preview.height()) / 2;
+              mtop -= (xouterHeight(preview) - xheight(preview)) / 2;
           }
 
-          preview.css({top: mtop, left: mleft});
+          xcss(preview, {top: mtop, left: mleft});
 
           //We must be sure that image has been loaded
-          imgObj.xon('load', function(e) {
-            loading.remove();
+          xon(imgObj, 'load', function(e) {
+            xremoveNode(loading);
 
-            if (!current.options.openOnSmall && (imgObj.width() < mw || imgObj.height() < mh)) {
+            if (!current.options.openOnSmall && (xwidth(imgObj) < mw || xheight(imgObj) < mh)) {
               current.closezoom();
               e.preventDefault();
+              e.stopPropagation();
               return false;
             }
 
@@ -579,42 +982,42 @@ window.requestAnimFrame = (function(){
 
             if (current.options.position != 'inside' && current.options.position != 'fullscreen') {
               //Append lens to source container
-              source.append(lens);
+              source.appendChild(lens);
               if (current.options.fadeIn) {
-                tint.fadeTo(300, current.options.tintOpacity);
-                lens.fadeTo(300, 1);
-                preview.fadeTo(300,1);
+                xfadeTo(tint, 300, current.options.tintOpacity);
+                xfadeTo(lens, 300, 1);
+                xfadeTo(preview, 300,1);
               } else {
-                tint.css({opacity: current.options.tintOpacity});
-                lens.css({opacity: 1});
-                preview.css({opacity: 1});
+                xcss(tint, {opacity: current.options.tintOpacity});
+                xcss(lens, {opacity: 1});
+                xcss(preview, {opacity: 1});
               }
             } else {
               if (current.options.fadeIn) {
-                preview.fadeTo(300,1);
+                xfadeTo(preview, 300,1);
               } else {
-                preview.css({opacity: 1});
+                xcss(preview, {opacity: 1});
               }
             }
 
             if (current.options.title && title != '') {
-              if (current.options.fadeIn) caption_container.fadeTo(300,1); else caption_container.css({opacity: 1});
+              if (current.options.fadeIn) xfadeTo(caption_container, 300,1); else xcss(caption_container, {opacity: 1});
             }
 
-            imgObjwidth = imgObj.width();
-            imgObjheight = imgObj.height();
+            imgObjwidth = xwidth(imgObj);
+            imgObjheight = xheight(imgObj);
 
             if (current.options.adaptive) {
             //Images corrections for adaptive
               if (sw<osw || sh<osh) {
-                lensImg.width(sw);
-                lensImg.height(sh);
+                xstyle(lensImg, 'width', sw, 'content');
+                xstyle(lensImg, 'height', sh, 'content');
 
                 imgObjwidth = sw/osw * imgObjwidth;
                 imgObjheight = sh/osh * imgObjheight;
 
-                imgObj.width(imgObjwidth);
-                imgObj.height(imgObjheight);
+                xstyle(imgObj, 'width', imgObjwidth, 'content');
+                xstyle(imgObj, 'height', imgObjheight, 'content');
               }
             }
 
@@ -632,13 +1035,13 @@ window.requestAnimFrame = (function(){
             var t, o = ['padding-','border-'];
             ltc = llc = 0;
             for(var i = 0; i<o.length;i++) {
-              t = parseFloat(lens.css(o[i]+'top-width'));
+              t = parseFloat(xcssGet(lens, o[i]+'top-width'));
               ltc += t !== t ? 0 : t;
-              t = parseFloat(lens.css(o[i]+'bottom-width'));
+              t = parseFloat(xcssGet(lens, o[i]+'bottom-width'));
               ltc += t !== t ? 0 : t;
-              t = parseFloat(lens.css(o[i]+'left-width'));
+              t = parseFloat(xcssGet(lens, o[i]+'left-width'));
               llc += t !== t ? 0 : t;
-              t = parseFloat(lens.css(o[i]+'right-width'));
+              t = parseFloat(xcssGet(lens, o[i]+'right-width'));
               llc += t !== t ? 0 : t;
             }
             ltc /= 2;
@@ -668,6 +1071,9 @@ window.requestAnimFrame = (function(){
       this.movezoom = function(event) {
         mx = event.pageX;
         my = event.pageY;
+        // A native event's pageX/pageY can't be changed, so the reversed
+        // position goes in these (jQuery's event object took the change).
+        var pageX = event.pageX, pageY = event.pageY;
         if (ie) {
           iex = mx;
           iey = my;
@@ -677,58 +1083,64 @@ window.requestAnimFrame = (function(){
           var x = mx - sleft;
           var y = my - stop;
         } else {
-          var moffset = mObj.offset();
+          var moffset = xoffset(mObj);
           var x = mx - moffset.left;
           var y = my - moffset.top;
         }
 
         if (reverse) {
-          event.pageX -= (x - sw / 2) * 2;
-          event.pageY -= (y - sh / 2) * 2;
+          pageX -= (x - sw / 2) * 2;
+          pageY -= (y - sh / 2) * 2;
         }
 
-        if (x < 0 || x  > sw || y < 0 || y > sh) source.trigger('mouseleave');
+        // $(source).trigger('mouseleave') ran the mouseleave handlers of the
+        // overlay and of its ancestors; a bubbling mouseleave does the same.
+        if (x < 0 || x  > sw || y < 0 || y > sh) source.dispatchEvent(new MouseEvent('mouseleave', {bubbles: true}));
         if (current.options.smooth) {
-          u = event.pageX;
-          v = event.pageY;
+          u = pageX;
+          v = pageY;
         } else {
           // Calculate zoom image position.
           lensShape();
-          console.log(event.pageX);
-          set_lens(event.pageX , event.pageY );
-          lens.css({top: lt - ltc, left: ll - llc});
-          lensImg.css({top: -lt, left: -ll});
-          lensOutput(event.pageX , event.pageY, 0, 0);
+          console.log(pageX);
+          set_lens(pageX , pageY );
+          xcss(lens, {top: lt - ltc, left: ll - llc});
+          xcss(lensImg, {top: -lt, left: -ll});
+          lensOutput(pageX , pageY, 0, 0);
         }
       }
 
       this.eventdefault = function() {
         current.eventopen = function(element) {
-          element.xon('mouseenter', current.openzoom);
+          element.addEventListener('mouseenter', current.openzoom);
         }
 
         current.eventleave = function(element) {
           // pointerleave backs up mouseleave, which a loop DOM move can swallow.
-          element.xon('mouseleave pointerleave', current.closezoom);
+          xon(element, 'mouseleave', current.closezoom);
+          xon(element, 'pointerleave', current.closezoom);
         }
 
         current.eventmove = function(element) {
-          element.xon('mousemove', current.movezoom);
+          xon(element, 'mousemove', current.movezoom);
         }
 
         current.eventscroll = function(element) {
-          element.xon('mousewheel DOMMouseScroll', current.xscroll);
+          xon(element, 'mousewheel', current.xscroll);
+          xon(element, 'DOMMouseScroll', current.xscroll);
         }
 
         current.eventclick = function(element) {
-          element.xon('click', function(event) {
-            mObj.trigger('click');
+          xon(element, 'click', function(event) {
+            // $(img).trigger('click') ran the click handlers, then the
+            // native click (the image is not a link, so nothing navigates).
+            mObj.click();
           });
         }
       }
 
       this.eventunbind = function() {
-        mObj.xoff('mouseenter');
+        mObj.removeEventListener('mouseenter', current.openzoom);
         current.eventopen = function(element) {}
         current.eventleave = function(element) {}
         current.eventmove = function(element) {}
@@ -738,12 +1150,12 @@ window.requestAnimFrame = (function(){
 
       this.init = function (options) {
         //Default options
-        current.options = $.extend({},$.fn.wcgs_xzoom.defaults, options);
+        current.options = xextend({}, wcgs_xzoom.defaults, options);
 
         if (current.options.rootOutput) {
-          parent = $("body");
+          parent = document.body;
         } else {
-          parent = mObj.parent();
+          parent = xparent(mObj);
         }
 
         oposition = current.options.position; //ocof,
@@ -759,19 +1171,20 @@ window.requestAnimFrame = (function(){
 
         //Adaptive
         if (current.options.adaptive) {
+          // The resize handler stays bound after destroy(), as it always has.
           if (document.readyState === "complete") {
-            osw = mObj.width();
-            osh = mObj.height();
+            osw = xwidth(mObj);
+            osh = xheight(mObj);
 
             current.adaptive();
-            $(window).on('resize', current.adaptive);
+            window.addEventListener('resize', current.adaptive);
           } else {
-            $(window).xon('load', function () {
-              osw = mObj.width();
-              osh = mObj.height();
+            window.addEventListener('load', function () {
+              osw = xwidth(mObj);
+              osh = xheight(mObj);
 
               current.adaptive();
-              $(window).on('resize', current.adaptive);
+              window.addEventListener('resize', current.adaptive);
             });
           }
 
@@ -787,12 +1200,12 @@ window.requestAnimFrame = (function(){
       this.closezoom = function() {
         flag = false;
         if (current.options.fadeOut) {
-          if (current.options.title && title != '') caption_container.fadeOut(299);
+          if (current.options.title && title != '') xfadeOut(caption_container, 299);
           if (current.options.position != 'inside' || current.options.position != 'fullscreen') {
-            preview.fadeOut(299);
-            source.fadeOut(300, function(){xremove()});
+            xfadeOut(preview, 299);
+            xfadeOut(source, 300, function(){xremove()});
           } else {
-            source.fadeOut(300, function(){xremove()});
+            xfadeOut(source, 300, function(){xremove()});
           }
         } else {
           xremove();
@@ -813,8 +1226,8 @@ window.requestAnimFrame = (function(){
       }
 
       function get_title(element) {
-        var otitle = element.attr('title');
-        var xotitle = element.attr('xtitle');
+        var otitle = xattr(element, 'title');
+        var xotitle = xattr(element, 'xtitle');
         if (xotitle) {
           return xotitle;
         } else if (otitle) {
@@ -825,11 +1238,13 @@ window.requestAnimFrame = (function(){
       }
 
       this.xappend = function(Obj) {
-        var link = Obj.parent();
+        // A thumb element (the first element of a jQuery object also works).
+        if (Obj && !Obj.nodeType && Obj[0]) Obj = Obj[0];
+        var link = xparent(Obj);
         //Add original image to image gallery
-        imageGallery[index] = link.attr('href');
-        link.data('xindex', index);
-        if (index == 0 && current.options.activeClass) {active = Obj; active.addClass(current.options.activeClass)}
+        imageGallery[index] = link ? xattr(link, 'href') : undefined;
+        if (link) link.wcgs_xindex = index;
+        if (index == 0 && current.options.activeClass) {active = Obj; xaddClass(active, current.options.activeClass)}
         if (index == 0 && current.options.title) title = get_title(Obj);
         index++;
 
@@ -837,99 +1252,87 @@ window.requestAnimFrame = (function(){
           xremove();
           event.preventDefault();
           if (current.options.activeClass) {
-            active.removeClass(current.options.activeClass);
+            xremoveClass(active, current.options.activeClass);
             active = Obj;
-            active.addClass(current.options.activeClass);
+            xaddClass(active, current.options.activeClass);
           }
-          cindex = $(this).data('xindex');
+          cindex = this.wcgs_xindex;
           if (current.options.fadeTrans) {
             transImg = new Image();
-            transImg.src = mObj.attr('src');
-            trans = $(transImg);
-            trans.css({position: 'absolute', top: mObj.offset().top, left: mObj.offset().left, width: mObj.width(), height: mObj.height()});
-            $(document.body).append(trans);
-            trans.fadeOut(200, function() {trans.remove()});
+            transImg.src = xattr(mObj, 'src');
+            trans = transImg;
+            xcss(trans, {position: 'absolute', top: xoffset(mObj).top, left: xoffset(mObj).left, width: xwidth(mObj), height: xheight(mObj)});
+            document.body.appendChild(trans);
+            xfadeOut(trans, 200, function() {xremoveNode(trans)});
           }
-          var _xorig = link.attr('href');
-          var _prev = Obj.attr('xpreview') || Obj.attr('src');
+          var _xorig = xattr(link, 'href');
+          var _prev = xattr(Obj, 'xpreview') || xattr(Obj, 'src');
 
           title = get_title(Obj);
-          if (Obj.attr('title')) mObj.attr('title',Obj.attr('title'));
+          if (xattr(Obj, 'title')) xsetAttr(mObj, 'title',xattr(Obj, 'title'));
 
           //imgObj.attr('src',_xorig);
-          mObj.attr('xoriginal',_xorig);
-          mObj.removeAttr('style');
-          mObj.attr('src', _prev);
+          xsetAttr(mObj, 'xoriginal',_xorig);
+          mObj.removeAttribute('style');
+          xsetAttr(mObj, 'src', _prev);
           if (current.options.adaptive) {
-            osw = mObj.width();
-            osh = mObj.height();
+            osw = xwidth(mObj);
+            osh = xheight(mObj);
           }
           //Prevent submit on click
           //return false;
         }
 
-        if (current.options.hover) {
-          link.xon('mouseenter', link, thumbchange);
+        if (link) {
+          if (current.options.hover) {
+            link.addEventListener('mouseenter', thumbchange);
+          }
+          link.addEventListener('click', thumbchange);
         }
-        link.xon('click', link, thumbchange);
       }
 
       this.init(opts);
     }
 
-      $.fn.wcgs_xzoom = function(options) {
-        var mainObj;
-        var secObj;
+    /**
+     * wcgs_xzoom( element, options ): xZoom on an image; it replaces the
+     * jQuery plugin $( element ).wcgs_xzoom( options ).
+     *
+     * element is the main image, or an array-like of elements whose first is
+     * the main image and the rest its thumbs (xappend). The instance is kept
+     * on the image as element.wcgs_xzoom (it was .data('wcgs_xzoom')); an image
+     * that has one keeps it. Fires a bubbling `xzoom_ready` event on the image.
+     *
+     * Returns the instance, or false when there is no element.
+     */
+    function wcgs_xzoom(element, options) {
+      var elements, mainObj, x, i;
 
-        if (this.selector) {
-          var el = this.selector.split(",");
-          for (var i in el) el[i] = $.trim(el[i]);
-          this.each(function(index) {
-            if (el.length == 1) {
-              if (index == 0) {
-                //Main window element
-                mainObj = $(this);
-              if (typeof(mainObj.data('wcgs_xzoom')) !== 'undefined') return mainObj.data('wcgs_xzoom');
-                mainObj.x = new xobject(mainObj, options);
-              } else if(typeof(mainObj.x) !== 'undefined') {
-                //Thumbs
-                secObj = $(this);
-                mainObj.x.xappend(secObj);
-              }
-            } else {
-              if ($(this).is(el[0]) && index == 0) {
-                //Main window element
-                mainObj = $(this);
-              if (typeof(mainObj.data('wcgs_xzoom')) !== 'undefined') return mainObj.data('wcgs_xzoom');
-                mainObj.x = new xobject(mainObj, options);
-              } else if(typeof(mainObj.x) !== 'undefined' && !$(this).is(el[0])) {
-                //Thumbs
-                secObj = $(this);
-                mainObj.x.xappend(secObj);
-              }
-            }
-          });
-        } else this.each(function(index) {
-          if (index == 0) {
-            //Main window element
-            mainObj = $(this);
-            if (typeof(mainObj.data('wcgs_xzoom')) !== 'undefined') return mainObj.data('wcgs_xzoom');
-            mainObj.x = new xobject(mainObj, options);
-          } else if(typeof(mainObj.x) !== 'undefined') {
-            //Thumbs
-            secObj = $(this);
-            mainObj.x.xappend(secObj);
-          }
-        });
-        if (typeof(mainObj) === 'undefined') return false;
-        mainObj.data('wcgs_xzoom', mainObj.x);
+      if (!element) elements = [];
+      else if (element.nodeType) elements = [element];
+      else elements = element;
 
-        //Fire event wcgs_xzoom init
-        $(mainObj).trigger('xzoom_ready');
-        return mainObj.x;
+      for (i = 0; i < elements.length; i++) {
+        if (i == 0) {
+          //Main window element
+          mainObj = elements[i];
+          if (!mainObj) break;
+          if (typeof(mainObj.wcgs_xzoom) !== 'undefined') continue;
+          x = new xobject(mainObj, options);
+        } else if (typeof(x) !== 'undefined') {
+          //Thumbs
+          x.xappend(elements[i]);
+        }
       }
+      if (!mainObj) return false;
+      if (typeof(x) !== 'undefined') mainObj.wcgs_xzoom = x;
 
-    $.fn.wcgs_xzoom.defaults = {
+      //Fire event wcgs_xzoom init
+      mainObj.dispatchEvent(new CustomEvent('xzoom_ready', {bubbles: true}));
+      return mainObj.wcgs_xzoom;
+    }
+
+    wcgs_xzoom.defaults = {
       position: 'right', //top, left, right, bottom, inside, lens, fullscreen, #ID
       mposition: 'inside', //inside, fullscreen
       rootOutput: true,
@@ -966,4 +1369,6 @@ window.requestAnimFrame = (function(){
       titleClass: 'wcgs_xzoom-caption',
       bg: false //zoom image output as background
     };
-  })(jQuery);
+
+    window.wcgs_xzoom = wcgs_xzoom;
+  })();

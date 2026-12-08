@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * The preview frames the product's own page (`frameUrl`, see
  * Woo_Gallery_Slider_Preview_Frame), which has no gallery. The gallery is
- * built in the browser: `src/admin/pages/globalSettings/LivePreview/engine/`
+ * built in the browser: `src/pages/globalSettings/LivePreview/engine/`
  * ports `product-images.php` (React) and `WCGS_Public_Style` (CSS), so every
  * panel edit re-renders without a request. This endpoint sends what only
  * WordPress knows: the product's raw gallery data, the image URLs and sizes
@@ -158,10 +158,20 @@ class Woo_Gallery_Slider_Preview_API {
 				'media'         => $this->get_media( $gallery['mediaIds'], $settings ),
 				'stored'        => $stored,
 				'fields'        => Woo_Gallery_Slider_Global_Settings_API::fields(),
-				'mediaKeys'     => self::MEDIA_KEYS,
 				// Property defaults of WCGS_Public_Settings (WCGS_Public_Default and the font map): the CSS builder reads unset properties from here.
 				'styleDefaults' => get_class_vars( 'WCGS_Public_Settings' ),
 				'page'          => $this->get_page_data(),
+				// Product Audio: the product's clip (the preview shows a sample clip when it has none). The cover is `product.image`.
+				'audio'         => array(
+					'clips'   => Woo_Gallery_Slider_Product_Audio::get_clips( $product->get_id() ),
+					'i18n'    => Woo_Gallery_Slider_Product_Audio::i18n(),
+					'anchors' => Woo_Gallery_Slider_Product_Audio::anchors(),
+					// The player's files, added to the frame only while Product Audio is on.
+					'assets'  => array(
+						'script' => add_query_arg( 'ver', WOO_GALLERY_SLIDER_VERSION, WOO_GALLERY_SLIDER_URL . 'public/js/product-audio.min.js' ),
+						'style'  => add_query_arg( 'ver', WOO_GALLERY_SLIDER_VERSION, WOO_GALLERY_SLIDER_URL . 'public/css/product-audio.min.css' ),
+					),
+				),
 				'notices'       => $this->get_notices( $product, (int) $request->get_param( 'layout_id' ), rest_sanitize_boolean( $request->get_param( 'is_layout' ) ) ),
 			)
 		);
@@ -259,7 +269,7 @@ class Woo_Gallery_Slider_Preview_API {
 			foreach ( $default_attributes as $key => $value ) {
 				$match[ 'attribute_' . $key ] = $value;
 			}
-			$variation_id             = WC_Data_Store::load( 'product' )->find_matching_product_variation( $product, $match );
+			$variation_id = WC_Data_Store::load( 'product' )->find_matching_product_variation( $product, $match );
 			// The variation gallery's images the template shows (all of the plugin's meta or the core gallery).
 			$data['defaultVariation'] = array(
 				'id'         => (int) $variation_id,
@@ -345,7 +355,7 @@ class Woo_Gallery_Slider_Preview_API {
 			// ids. The dashboard loads `wcgs-swiper-js` and `wcgs-fancybox-js`
 			// into the frame up front, and its gallery engine loads
 			// `wcgs-xzoom-js` and `wcgs-videojs-js` on demand, as the store's
-			// script does. jQuery is the frame's own.
+			// script does. None of them needs jQuery.
 			'scripts'   => array(
 				array(
 					'src' => $public . 'js/swiper.min.js',

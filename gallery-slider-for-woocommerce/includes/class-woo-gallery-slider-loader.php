@@ -11,6 +11,11 @@
  * @author     ShapedPlugin <support@shapedplugin.com>
  */
 
+// don't call the file directly.
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /**
  * Reno Product Gallery Loader
  */

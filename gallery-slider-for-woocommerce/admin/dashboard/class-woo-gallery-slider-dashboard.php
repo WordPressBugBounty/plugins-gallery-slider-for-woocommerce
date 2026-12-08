@@ -221,7 +221,7 @@ class Woo_Gallery_Slider_Dashboard {
 
 		$dependencies = array( 'wp-element', 'wp-data', 'wp-api-fetch', 'wp-i18n', 'wp-components' );
 		$version      = WOO_GALLERY_SLIDER_VERSION;
-		$asset_file   = WOO_GALLERY_SLIDER_PATH . 'build/admin/wcgs-dashboard.asset.php';
+		$asset_file   = WOO_GALLERY_SLIDER_PATH . 'build/wcgs-dashboard.asset.php';
 		if ( file_exists( $asset_file ) ) {
 			$asset = require $asset_file;
 			if ( ! empty( $asset['dependencies'] ) && is_array( $asset['dependencies'] ) ) {
@@ -232,10 +232,33 @@ class Woo_Gallery_Slider_Dashboard {
 			}
 		}
 
+		/*
+		 * WP core CodeMirror for the Additional CSS & JS fields. Asking for CSS
+		 * lint is what makes core load CSSLint (core ships CSS with lint off).
+		 * Each returns false when the user turned syntax highlighting off in
+		 * their profile; the fields then stay plain textareas.
+		 */
+		$code_editor = array(
+			'css' => wp_enqueue_code_editor(
+				array(
+					'type'       => 'text/css',
+					'codemirror' => array(
+						'mode' => 'css',
+						'lint' => true,
+					),
+				)
+			),
+			'js'  => wp_enqueue_code_editor( array( 'type' => 'text/javascript' ) ),
+		);
+		if ( false !== $code_editor['css'] || false !== $code_editor['js'] ) {
+			$dependencies[] = 'code-editor';
+		}
+
 		// Media library modal for the upload controls.
 		wp_enqueue_media();
-		wp_enqueue_script( 'wcgs-admin-dashboard', WOO_GALLERY_SLIDER_URL . 'build/admin/wcgs-dashboard.js', $dependencies, $version, true );
-		wp_enqueue_style( 'wcgs-admin-dashboard', WOO_GALLERY_SLIDER_URL . 'build/admin/wcgs-dashboard.css', array( 'wp-components' ), $version );
+		wp_enqueue_script( 'wcgs-admin-dashboard', WOO_GALLERY_SLIDER_URL . 'build/wcgs-dashboard.js', $dependencies, $version, true );
+		wp_add_inline_script( 'wcgs-admin-dashboard', 'window.wcgsCodeEditor = ' . wp_json_encode( $code_editor ) . ';', 'before' );
+		wp_enqueue_style( 'wcgs-admin-dashboard', WOO_GALLERY_SLIDER_URL . 'build/wcgs-dashboard.css', array( 'wp-components' ), $version );
 		wp_style_add_data( 'wcgs-admin-dashboard', 'rtl', 'replace' );
 		wp_set_script_translations( 'wcgs-admin-dashboard', 'gallery-slider-for-woocommerce', WOO_GALLERY_SLIDER_PATH . 'languages' );
 	}

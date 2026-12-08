@@ -5,6 +5,15 @@
  * @package Woo_Gallery_Slider
  * @since 2.0.0
  */
+
+// don't call the file directly.
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Reads an image attachment's meta (sized URLs, alt text, caption) for the gallery.
+ */
 class WCGS_Public_Image {
 	/**
 	 * Gallery settings.

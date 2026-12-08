@@ -29,15 +29,6 @@ class Woo_Gallery_Slider_Admin {
 	private $plugin_name;
 
 	/**
-	 * The version of this plugin.
-	 *
-	 * @since    1.0.0
-	 * @access   private
-	 * @var      string    $version    The current version of this plugin.
-	 */
-	private $version;
-
-	/**
 	 * Images of a variation gallery the free version shows and edits.
 	 *
 	 * @since 4.0.0
@@ -54,7 +45,6 @@ class Woo_Gallery_Slider_Admin {
 	 */
 	public function __construct( $plugin_name, $version ) {
 		$this->plugin_name = $plugin_name;
-		$this->version     = $version;
 		// Before the menu access check, so the old settings and layout pages can redirect.
 		add_action( 'admin_menu', array( $this, 'redirect_legacy_pages' ), 1 );
 		add_action( 'admin_menu', array( $this, 'admin_menu' ), 10 );
@@ -374,28 +364,7 @@ class Woo_Gallery_Slider_Admin {
 				?>
 			</span>
 		</p>
-		<script type="text/javascript">
-		jQuery(document).ready( function($) {
-			$('.wcgs-gallery-items').sortable({
-				placeholder: "ui-state-highlight",
-				stop: function() {
-					var variableID = $(this).parents('.woocommerce_variation').find('.variable_post_id').val();
-					variableID = '#'+variableID;
-					var newWcgsArr = [];
-					var field = $('.wcgs-gallery-items'+variableID).parents('.woocommerce_variable_attributes').find('.wcgs-gallery');
-					var stored = $.trim(String(field.val() || '')).replace(/^\[|\]$/g, '');
-					var allIds = stored === '' ? [] : stored.split(',');
-					$('.wcgs-gallery-items'+variableID).find('.wcgs-image').each( function() {
-						var imageID = $(this).data('attachmentid');
-						newWcgsArr.push(imageID);
-					});
-					// The shown images come first; keep the ones beyond them in their order.
-					newWcgsArr = newWcgsArr.concat($.map(allIds.slice(newWcgsArr.length), function(id) { return parseInt(id, 10) || null; }));
-					field.val(JSON.stringify(newWcgsArr)).trigger('change');
-				}
-			});
-		});
-		</script>
+		<?php // admin/js/woo-gallery-slider-admin.js makes `.wcgs-gallery-items` drag-sortable. ?>
 		<div class="hidden">
 		<?php
 		woocommerce_wp_text_input(
@@ -465,12 +434,28 @@ class Woo_Gallery_Slider_Admin {
 		$current_screen = get_current_screen();
 
 		if ( is_object( $current_screen ) && 'product' === $current_screen->post_type ) {
-			wp_enqueue_style( 'wp-jquery-ui' );
 			// Fontello icon loader.
 			wp_enqueue_style( $this->plugin_name . '-admin' );
 			wp_enqueue_script( $this->plugin_name . '-admin' );
 			wp_enqueue_style( $this->plugin_name . '-fontello' );
 		}
+		// An image's edit screen shows the video fields without a media modal.
+		if ( is_object( $current_screen ) && 'attachment' === $current_screen->post_type ) {
+			$this->enqueue_media_styles();
+		}
+	}
+
+	/**
+	 * Load the admin CSS, which also styles the video fields in an image's
+	 * attachment details. Hooked to `wp_enqueue_media`, so it loads wherever
+	 * the media modal does, not only on product screens.
+	 *
+	 * @since 4.1.0
+	 * @access public
+	 * @return void
+	 */
+	public function enqueue_media_styles() {
+		wp_enqueue_style( $this->plugin_name . '-admin' );
 	}
 
 	/**

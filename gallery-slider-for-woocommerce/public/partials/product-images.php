@@ -8,6 +8,11 @@
  * @version    2.0.0
  */
 
+// don't call the file directly.
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 if ( ! class_exists( 'WCGS_Product_Gallery' ) ) {
 	/**
 	 * WooCommerce Product Gallery Slider.
@@ -15,7 +20,7 @@ if ( ! class_exists( 'WCGS_Product_Gallery' ) ) {
 	 * The gallery script rebuilds this markup after a variation change
 	 * (generateGalleryItemHTML() / generateThumbnailItemHTML()), and the
 	 * dashboard's live preview renders it with React
-	 * (src/admin/pages/globalSettings/LivePreview/engine/Gallery.jsx): make
+	 * (src/pages/globalSettings/LivePreview/engine/Gallery.jsx): make
 	 * markup changes in all three.
 	 */
 	class WCGS_Product_Gallery {
@@ -413,10 +418,11 @@ if ( ! class_exists( 'WCGS_Product_Gallery' ) ) {
 			if ( ! empty( $item['video'] ) ) {
 				$this->add_video_attributes( $image_attributes, $item );
 			}
+			$image_attributes['loading'] = $this->image_lazy_load ? 'lazy' : '';
 			?>
-	<div class="wcgs-thumb spswiper-slide">
-		<img <?php echo $this->build_attributes_string( $image_attributes ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in build_attributes_string(). ?> <?php echo $this->get_lazy_load_attribute(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
-	</div>
+			<div class="wcgs-thumb spswiper-slide">
+				<img<?php $this->print_attributes( array_filter( $image_attributes ) ); ?>>
+			</div>
 			<?php
 		}
 
@@ -439,7 +445,7 @@ if ( ! class_exists( 'WCGS_Product_Gallery' ) ) {
 				$attributes['data-type']    = 'youtube';
 				$attributes['data-videoid'] = $video_id;
 			} elseif ( strpos( $video_host, 'vimeo' ) !== false ) {
-				$video_id                   = substr( wp_parse_url( $item['video'], PHP_URL_PATH ), 1 );
+				$video_id                   = substr( (string) wp_parse_url( $item['video'], PHP_URL_PATH ), 1 );
 				$attributes['data-type']    = 'vimeo';
 				$attributes['data-videoid'] = $video_id;
 			} elseif ( strpos( $video_host, 'dailymotion' ) !== false ) {
@@ -456,19 +462,17 @@ if ( ! class_exists( 'WCGS_Product_Gallery' ) ) {
 		}
 
 		/**
-		 * Build HTML attributes string from array.
+		 * Print HTML attributes, escaped, each one after a space.
 		 *
-		 * @param array $attributes Array of attribute key/value pairs.
-		 * @return string
+		 * @since 4.1.0
+		 * @param array $attributes Attribute name => value pairs. Every pair is printed:
+		 *                          filter out the empty ones first if they should be left out.
+		 * @return void
 		 */
-		private function build_attributes_string( $attributes ) {
-			$html = '';
-			foreach ( $attributes as $key => $value ) {
-				if ( ! empty( $value ) ) {
-					$html .= sprintf( ' %s="%s"', esc_attr( $key ), esc_attr( $value ) );
-				}
+		private function print_attributes( $attributes ) {
+			foreach ( $attributes as $name => $value ) {
+				printf( ' %s="%s"', esc_attr( $name ), esc_attr( $value ) );
 			}
-			return $html;
 		}
 
 		/**
@@ -540,7 +544,7 @@ if ( ! class_exists( 'WCGS_Product_Gallery' ) ) {
 			$video_url         = wp_parse_url( $video );
 			$video_host        = ! empty( $video_url['host'] ) ? $video_url['host'] : '';
 			$video_popup_place = $this->settings['video_popup_place'] ?? 'popup';
-			$fetchpriority     = 0 === $index ? 'fetchpriority="high"' : '';
+			$is_first          = 0 === $index;
 			// In popup mode the card shows its image (not zoomed: a click opens the
 			// video). With the lightbox off, its play icon opens the video on its
 			// own, from these attributes.
@@ -561,14 +565,14 @@ if ( ! class_exists( 'WCGS_Product_Gallery' ) ) {
 					echo '<div class="wcgs-iframe-wrapper">';
 					$this->render_inline_video( $video, $video_host, $poster_img );
 					$this->render_video_icon( $video_host );
-					$this->render_video_thumbnail( $item, true, $fetchpriority );
+					$this->render_video_thumbnail( $item, true, $is_first );
 					if ( false === strpos( $video_host, 'facebook' ) ) {
 						echo '<div class="wcgs-touch-layer"></div>';
 					}
 					echo '</div>';
 				} else {
 					$this->render_video_icon( $video_host );
-					$this->render_video_thumbnail( $item, false, $fetchpriority );
+					$this->render_video_thumbnail( $item, false, $is_first );
 				}
 			}
 			$this->maybe_render_caption( $item );
@@ -649,48 +653,47 @@ if ( ! class_exists( 'WCGS_Product_Gallery' ) ) {
 		 * @param string $poster_img Poster image URL.
 		 */
 		private function render_inline_video( $video, $video_host, $poster_img = '' ) {
-			$lazy_load = $this->get_lazy_load_attribute();
 			if ( strpos( $video_host, 'youtu' ) !== false ) {
 				$video_id = $this->get_youtube_video_id( $video );
 				?>
 		<div class="skip-lazy wcgs-iframe wcgs-youtube-video" data-video-id="<?php echo esc_attr( $video_id ); ?>" data-src="<?php echo esc_url( $video ); ?>"></div>
 				<?php
 			} elseif ( strpos( $video_host, 'vimeo' ) !== false ) {
-				$video_id = substr( wp_parse_url( $video, PHP_URL_PATH ), 1 );
+				$video_id = substr( (string) wp_parse_url( $video, PHP_URL_PATH ), 1 );
 				// Support vimeo unlisted video.
 				$video_url = strpos( $video_id, '/' ) !== false
 					? 'https://player.vimeo.com/video/' . str_replace( '/', '?h=', $video_id ) . '&autoplay=0&controls=1&loop=0'
 					: 'https://player.vimeo.com/video/' . $video_id . '?autoplay=0&controls=1&loop=0';
 				?>
-		<div class="skip-lazy wcgs-iframe" data-title="<?php echo esc_attr( $this->video_title( 'Vimeo' ) ); ?>" data-width="600" data-height="400" data-src="<?php echo esc_url( $video_url ); ?>" data-frameborder="0" data-allow="autoplay; fullscreen" allowfullscreen <?php echo $lazy_load; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?> ></div>
+		<div class="skip-lazy wcgs-iframe" data-title="<?php echo esc_attr( $this->video_title( 'Vimeo' ) ); ?>" data-width="600" data-height="400" data-src="<?php echo esc_url( $video_url ); ?>" data-frameborder="0" data-allow="autoplay; fullscreen" allowfullscreen <?php $this->print_lazy_load_attribute(); ?> ></div>
 				<?php
 			} elseif ( strpos( $video_host, 'dailymotion' ) !== false ) {
 				$video = $this->generateDailymotionEmbedURL( $video );
 				?>
-		<div class="skip-lazy wcgs-iframe" data-title="<?php echo esc_attr( $this->video_title( 'Dailymotion' ) ); ?>" data-width="560" data-height="400" data-src="<?php echo esc_url( $video ); ?>?autoplay=1&mute=1" data-frameborder="0" data-allow="autoplay; fullscreen" allowfullscreen <?php echo $lazy_load; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?> ></div>
+		<div class="skip-lazy wcgs-iframe" data-title="<?php echo esc_attr( $this->video_title( 'Dailymotion' ) ); ?>" data-width="560" data-height="400" data-src="<?php echo esc_url( $video ); ?>?autoplay=1&mute=1" data-frameborder="0" data-allow="autoplay; fullscreen" allowfullscreen <?php $this->print_lazy_load_attribute(); ?> ></div>
 				<?php
 			} elseif ( strpos( $video_host, 'facebook' ) !== false ) {
 				?>
-		<div class="skip-lazy wcgs-iframe facebook-iframe" data-title="<?php echo esc_attr( $this->video_title( 'Facebook' ) ); ?>" data-width="560" data-height="400" data-frameborder="0" data-allow="autoplay; fullscreen" data-src="<?php echo esc_url( $video ); ?>" allowfullscreen <?php echo $lazy_load; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?> ></div>
+		<div class="skip-lazy wcgs-iframe facebook-iframe" data-title="<?php echo esc_attr( $this->video_title( 'Facebook' ) ); ?>" data-width="560" data-height="400" data-frameborder="0" data-allow="autoplay; fullscreen" data-src="<?php echo esc_url( $video ); ?>" allowfullscreen <?php $this->print_lazy_load_attribute(); ?> ></div>
 				<?php
 			} elseif ( strpos( $video_host, 'wistia' ) !== false ) {
 				?>
-		<div class="skip-lazy wcgs-iframe wistia-iframe" data-title="<?php echo esc_attr( $this->video_title( 'Wistia' ) ); ?>" data-width="560" data-height="400" data-frameborder="0" data-allow="autoplay; fullscreen" data-src="<?php echo esc_url( $video ); ?>" allowfullscreen <?php echo $lazy_load; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?> ></div>
+		<div class="skip-lazy wcgs-iframe wistia-iframe" data-title="<?php echo esc_attr( $this->video_title( 'Wistia' ) ); ?>" data-width="560" data-height="400" data-frameborder="0" data-allow="autoplay; fullscreen" data-src="<?php echo esc_url( $video ); ?>" allowfullscreen <?php $this->print_lazy_load_attribute(); ?> ></div>
 				<?php
 			} elseif ( strpos( $video_host, 'mediadelivery' ) !== false ) {
 				$video = str_replace( '/play/', '/embed/', $video );
 				?>
-		<div class="skip-lazy wcgs-iframe wcgs-bunny-iframe" data-title="<?php echo esc_attr( $this->video_title( 'Bunny Stream' ) ); ?>" data-width="560" data-height="400" data-frameborder="0" data-allow="autoplay" data-src="<?php echo esc_url( $video ); ?>" allowfullscreen <?php echo $lazy_load; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?> ></div>
+		<div class="skip-lazy wcgs-iframe wcgs-bunny-iframe" data-title="<?php echo esc_attr( $this->video_title( 'Bunny Stream' ) ); ?>" data-width="560" data-height="400" data-frameborder="0" data-allow="autoplay" data-src="<?php echo esc_url( $video ); ?>" allowfullscreen <?php $this->print_lazy_load_attribute(); ?> ></div>
 				<?php
 			} elseif ( strpos( $video_host, 'sproutvideo' ) !== false ) {
 				?>
-		<div class="skip-lazy wcgs-iframe sproutvideo-iframe" data-title="<?php echo esc_attr( $this->video_title( 'SproutVideo' ) ); ?>" data-width="560" data-height="400" data-frameborder="0" data-allow="autoplay; fullscreen" data-src="<?php echo esc_url( $video ); ?>" allowfullscreen <?php echo $lazy_load; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?> ></div>
+		<div class="skip-lazy wcgs-iframe sproutvideo-iframe" data-title="<?php echo esc_attr( $this->video_title( 'SproutVideo' ) ); ?>" data-width="560" data-height="400" data-frameborder="0" data-allow="autoplay; fullscreen" data-src="<?php echo esc_url( $video ); ?>" allowfullscreen <?php $this->print_lazy_load_attribute(); ?> ></div>
 				<?php
 			} else {
 				// Self-hosted video.
 				?>
 		<div class="wcgs-video-self-hosted">
-			<video playsinline preload="auto" class="video-js" poster="<?php echo esc_url( $poster_img ); ?>" controls <?php echo $lazy_load; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?> data-setup="{}">
+			<video playsinline preload="auto" class="video-js" poster="<?php echo esc_url( $poster_img ); ?>" controls <?php $this->print_lazy_load_attribute(); ?> data-setup="{}">
 				<source src="<?php echo esc_url( $video ); ?>" type="video/mp4">
 			</video>
 		</div>
@@ -701,14 +704,13 @@ if ( ! class_exists( 'WCGS_Product_Gallery' ) ) {
 		/**
 		 * Render video thumbnail. The image never zooms: a click opens the video.
 		 *
-		 * @param array  $item          Video item data.
-		 * @param bool   $inline        Whether the video plays inline (the image is its poster).
-		 * @param string $fetchpriority Fetch priority attribute.
+		 * @param array $item     Video item data.
+		 * @param bool  $inline   Whether the video plays inline (the image is its poster).
+		 * @param bool  $is_first Whether this is the first slide: fetched at once, never lazily.
 		 */
-		private function render_video_thumbnail( $item, $inline = false, $fetchpriority = '' ) {
-			$sizes = 'sizes="(max-width: 520px) 400px, (max-width: 768px) 600px, 600px"';
+		private function render_video_thumbnail( $item, $inline = false, $is_first = false ) {
 			?>
-	<img class="skip-lazy wcgs-slider-image-tag wcgs-lazyloaded" alt="<?php echo esc_attr( $item['alt_text'] ); ?>" data-cap="<?php echo esc_attr( $item['cap'] ); ?>" data-videosrc="<?php echo esc_attr( $item['video'] ); ?>" data-image-src="<?php echo esc_url( $item['url'] ); ?>" src="<?php echo esc_url( $item['url'] ); ?>" data-image="<?php echo esc_url( $item['full_url'] ); ?>" height="<?php echo esc_attr( $item['imageHeight'] ); ?>" width="<?php echo esc_attr( $item['imageWidth'] ); ?>" <?php echo $this->get_image_srcset( $item ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in get_image_srcset(). ?> <?php echo $this->get_lazy_load_attribute(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?> <?php echo $sizes; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?> <?php echo $fetchpriority; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?> <?php echo $inline ? 'style="visibility: hidden"' : ''; ?>
+	<img class="skip-lazy wcgs-slider-image-tag wcgs-lazyloaded" alt="<?php echo esc_attr( $item['alt_text'] ); ?>" data-cap="<?php echo esc_attr( $item['cap'] ); ?>" data-videosrc="<?php echo esc_attr( $item['video'] ); ?>" data-image-src="<?php echo esc_url( $item['url'] ); ?>" src="<?php echo esc_url( $item['url'] ); ?>" data-image="<?php echo esc_url( $item['full_url'] ); ?>" height="<?php echo esc_attr( $item['imageHeight'] ); ?>" width="<?php echo esc_attr( $item['imageWidth'] ); ?>"<?php $this->print_attributes( $this->get_srcset_attribute( $item ) ); ?> <?php $this->print_lazy_load_attribute( ! $is_first ); ?> sizes="(max-width: 520px) 400px, (max-width: 768px) 600px, 600px" <?php echo $is_first ? 'fetchpriority="high"' : ''; ?> <?php echo $inline ? 'style="visibility: hidden"' : ''; ?>
 		/>
 			<?php
 		}
@@ -716,13 +718,13 @@ if ( ! class_exists( 'WCGS_Product_Gallery' ) ) {
 		/**
 		 * The srcset attribute of a main image, for the Product Image Size.
 		 *
-		 * @since 4.0.0
+		 * @since 4.1.0
 		 * @param array $item Gallery item data.
-		 * @return string
+		 * @return array Attribute name => value.
 		 */
-		private function get_image_srcset( $item ) {
+		private function get_srcset_attribute( $item ) {
 			$image_size = isset( $this->settings['image_sizes'] ) ? $this->settings['image_sizes'] : 'woocommerce_single';
-			return 'srcset="' . esc_attr( (string) wp_get_attachment_image_srcset( $item['image_id'], $image_size ) ) . '"';
+			return array( 'srcset' => (string) wp_get_attachment_image_srcset( $item['image_id'], $image_size ) );
 		}
 
 		/**
@@ -769,7 +771,7 @@ if ( ! class_exists( 'WCGS_Product_Gallery' ) ) {
 			// Replace 'shorts/' with 'watch?v=' to support youtube shorts.
 			$url = str_replace( 'shorts/', 'watch?v=', $url );
 			if ( strpos( $url, 'youtu.be' ) !== false ) {
-				return basename( wp_parse_url( $url, PHP_URL_PATH ) );
+				return basename( (string) wp_parse_url( $url, PHP_URL_PATH ) );
 			}
 			$query = wp_parse_url( $url, PHP_URL_QUERY );
 			if ( ! empty( $query ) ) {
@@ -780,12 +782,14 @@ if ( ! class_exists( 'WCGS_Product_Gallery' ) ) {
 		}
 
 		/**
-		 * Get lazy load attribute
+		 * Print the loading="lazy" attribute when lazy load is on.
 		 *
-		 * @return string
+		 * @since 4.1.0
+		 * @param bool $allowed False to print nothing (the first slide is never lazy).
+		 * @return void
 		 */
-		private function get_lazy_load_attribute() {
-			return $this->image_lazy_load ? 'loading="lazy"' : '';
+		private function print_lazy_load_attribute( $allowed = true ) {
+			echo $allowed && $this->image_lazy_load ? 'loading="lazy"' : '';
 		}
 
 		/**
@@ -824,26 +828,26 @@ if ( ! class_exists( 'WCGS_Product_Gallery' ) ) {
 		 * @return void
 		 */
 		private function render_video_icon( $video_host ) {
-			$video_icon_type = isset( $this->settings['video_icon'] ) ? $this->settings['video_icon'] : 'play-01';
-			$video_icon      = '<i class="wcgs-video-icon sp-wgsp-icon-' . esc_attr( $video_icon_type ) . '"></i>';
+			$video_icon_type  = isset( $this->settings['video_icon'] ) ? $this->settings['video_icon'] : 'play-01';
+			$video_icon_class = 'wcgs-video-icon sp-wgsp-icon-' . $video_icon_type;
 			if ( 'native' === $video_icon_type ) {
-				$video_icon_map = array(
-					'vimeo'       => '<i class="sp-wgsp-icon-vimeo wcgs-video-icon"></i>',
-					'facebook'    => '<i class="sp-wgsp-icon-facebook-circled wcgs-video-icon"></i>',
-					'youtu'       => '<i class="sp-wgsp-icon-youtube-play wcgs-video-icon"></i>',
-					'dailymotion' => '<i class="sp-wgsp-icon-dailymotion wcgs-video-icon"></i>',
+				$video_icon_map   = array(
+					'vimeo'       => 'sp-wgsp-icon-vimeo wcgs-video-icon',
+					'facebook'    => 'sp-wgsp-icon-facebook-circled wcgs-video-icon',
+					'youtu'       => 'sp-wgsp-icon-youtube-play wcgs-video-icon',
+					'dailymotion' => 'sp-wgsp-icon-dailymotion wcgs-video-icon',
 				);
-				$video_icon     = '<i class="wcgs-video-icon sp-wgsp-icon-play-01"></i>';
-				foreach ( $video_icon_map as $host => $icon ) {
+				$video_icon_class = 'wcgs-video-icon sp-wgsp-icon-play-01';
+				foreach ( $video_icon_map as $host => $icon_class ) {
 					if ( strpos( $video_host, $host ) !== false ) {
-						$video_icon = $icon;
+						$video_icon_class = $icon_class;
 						break;
 					}
 				}
 			}
 			?>
 		<div class="wcgs-video-icon-wrapper middle">
-			<?php echo $video_icon; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built above. ?>
+			<i class="<?php echo esc_attr( $video_icon_class ); ?>"></i>
 		</div>
 			<?php
 		}
@@ -855,8 +859,8 @@ if ( ! class_exists( 'WCGS_Product_Gallery' ) ) {
 		 * @param int   $index Item index.
 		 */
 		private function render_image_item( $item, $index = '' ) {
-			$sizes         = 'sizes="(max-width: 520px) 400px, (max-width: 768px) 600px, 600px"';
-			$fetchpriority = 0 === $index ? 'fetchpriority="high"' : '';
+			// The first image is the LCP element: fetch it at once, never lazily.
+			$is_first = 0 === $index;
 			?>
 		<div class="wcgs-slider-image">
 			<?php
@@ -864,7 +868,7 @@ if ( ! class_exists( 'WCGS_Product_Gallery' ) ) {
 				$this->render_image_lightbox( $item );
 			}
 			?>
-			<img class="skip-lazy wcgs-slider-image-tag wcgs_xzoom wcgs-lazyloaded" alt="<?php echo esc_attr( $item['alt_text'] ); ?>" data-cap="<?php echo esc_attr( $item['cap'] ); ?>" src="<?php echo esc_url( $item['url'] ); ?>" data-image="<?php echo esc_url( $item['full_url'] ); ?>" xoriginal="<?php echo esc_url( $item['full_url'] ); ?>" height="<?php echo esc_attr( $item['imageHeight'] ); ?>" width="<?php echo esc_attr( $item['imageWidth'] ); ?>" <?php echo $this->get_image_srcset( $item ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in get_image_srcset(). ?> <?php echo $fetchpriority; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?> <?php echo $this->get_lazy_load_attribute(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?> <?php echo $sizes; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?> />
+			<img class="skip-lazy wcgs-slider-image-tag wcgs_xzoom wcgs-lazyloaded" alt="<?php echo esc_attr( $item['alt_text'] ); ?>" data-cap="<?php echo esc_attr( $item['cap'] ); ?>" src="<?php echo esc_url( $item['url'] ); ?>" data-image="<?php echo esc_url( $item['full_url'] ); ?>" xoriginal="<?php echo esc_url( $item['full_url'] ); ?>" height="<?php echo esc_attr( $item['imageHeight'] ); ?>" width="<?php echo esc_attr( $item['imageWidth'] ); ?>"<?php $this->print_attributes( $this->get_srcset_attribute( $item ) ); ?> <?php echo $is_first ? 'fetchpriority="high"' : ''; ?> <?php $this->print_lazy_load_attribute( ! $is_first ); ?> sizes="(max-width: 520px) 400px, (max-width: 768px) 600px, 600px" />
 			<?php $this->maybe_render_caption( $item ); ?>
 		</div>
 			<?php

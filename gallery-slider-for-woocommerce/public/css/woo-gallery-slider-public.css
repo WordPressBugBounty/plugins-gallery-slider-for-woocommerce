@@ -243,8 +243,8 @@
 	color: #fff;
 	background-color: rgba(0, 0, 0, 0.5);
 	background-image: none !important;
-	-webkit-transition: background-color 0.5s;
-	transition: background-color 0.5s;
+	-webkit-transition: color 0.4s ease-in-out, background-color 0.4s ease-in-out;
+	transition: color 0.4s ease-in-out, background-color 0.4s ease-in-out;
 	margin-top: -19px;
 	z-index: 99;
 	text-decoration: none;
@@ -364,8 +364,8 @@
 	transform: rotate(-90deg);
 }
 
-.wcgs-carousel.vertical .wcgs-spswiper-arrow.wcgs-spswiper-button-prev,
-.wcgs-carousel.vertical .wcgs-spswiper-arrow.wcgs-spswiper-button-next {
+.wcgs-carousel.vertical:not(.bottom_left) .wcgs-spswiper-arrow.wcgs-spswiper-button-prev,
+.wcgs-carousel.vertical:not(.bottom_left) .wcgs-spswiper-arrow.wcgs-spswiper-button-next {
 	margin-left: -19px;
 	left: 50%;
 	margin-top: 0;
@@ -374,12 +374,12 @@
 	animation: none;
 }
 
-.wcgs-carousel.vertical .wcgs-spswiper-arrow.wcgs-spswiper-button-prev {
+.wcgs-carousel.vertical:not(.bottom_left) .wcgs-spswiper-arrow.wcgs-spswiper-button-prev {
 	bottom: 0;
 	top: auto;
 }
 
-.wcgs-carousel.vertical .wcgs-spswiper-arrow.wcgs-spswiper-button-next {
+.wcgs-carousel.vertical:not(.bottom_left) .wcgs-spswiper-arrow.wcgs-spswiper-button-next {
 	top: 0;
 	bottom: auto;
 }
@@ -417,8 +417,8 @@
 .gallery-navigation-carousel .wcgs-thumb {
 	/* opacity: 0.5; */
 	position: relative;
-	-webkit-transition: all 0.3s;
-	transition: all 0.3s;
+	-webkit-transition: all 0.4s ease-in-out;
+	transition: all 0.4s ease-in-out;
 	cursor: pointer;
 }
 
@@ -453,8 +453,8 @@ side. xZoom measures this width and pins it. */
 .gallery-navigation-carousel .wcgs-thumb img {
 	width: 100%;
 	min-width: 100%;
-	-webkit-transition: all 0.3s;
-	transition: all 0.3s;
+	-webkit-transition: all 0.4s ease-in-out;
+	transition: all 0.4s ease-in-out;
 	display: block;
 	box-shadow: none;
 }
@@ -502,8 +502,8 @@ side. xZoom measures this width and pins it. */
 	font-size: 10px;
 	z-index: 99;
 	opacity: 0;
-	-webkit-transition: opacity 0.3s;
-	transition: opacity 0.3s;
+	-webkit-transition: opacity 0.4s ease-in-out, color 0.4s ease-in-out, background-color 0.4s ease-in-out, border-color 0.4s ease-in-out;
+	transition: opacity 0.4s ease-in-out, color 0.4s ease-in-out, background-color 0.4s ease-in-out, border-color 0.4s ease-in-out;
 }
 
 .gallery-navigation-carousel:not(.thumbnailnavigation-inner_right) .wcgs-spswiper-arrow {
@@ -637,6 +637,7 @@ side. xZoom measures this width and pins it. */
 	z-index: 9999;
 	width: 30px;
 	height: 30px;
+	transition: color 0.4s ease-in-out, background-color 0.4s ease-in-out, opacity 0.4s ease-in-out;
 }
 
 .wcgs-lightbox a {
@@ -821,6 +822,7 @@ side. xZoom measures this width and pins it. */
 	opacity: 0.8;
 	font-size: 80px;
 	color: #fff;
+	transition: color 0.4s ease-in-out, opacity 0.4s ease-in-out;
 }
 
 .wcgs-video-self-hosted~.wcgs-video-icon-wrapper,
@@ -873,8 +875,8 @@ iframe.wcgs-iframe~.wcgs-video-icon-wrapper {
 }
 
 /*
- * Preload styles. Normal hides the gallery under the preloader's white
- * background. Fade, Gray and Blur show it dimmed under the spinner while it
+ * Preload styles. Normal shows the gallery under the preloader's white
+ * veil (rules below). Fade, Gray and Blur show it dimmed under the spinner while it
  * loads (wcgs-spswiper-before-init) and while a variation's images are swapped
  * (wcgs-transition-none). The selectors must outrank the rules that hide an
  * uninitialized slider. Only horizontal thumbnails are shown: vertical ones
@@ -929,6 +931,17 @@ iframe.wcgs-iframe~.wcgs-video-icon-wrapper {
 	filter: blur(5px);
 }
 
+/*
+ * Normal: the loading gallery shows through the preloader's white veil, as in
+ * the dashboard preview. Its first-paint layout comes from the dynamic CSS.
+ */
+#wpgs-gallery.wcgs-woocommerce-product-gallery.wcgs-spswiper-before-init.wcgs_preloader_normal .wcgs-carousel,
+#wpgs-gallery.wcgs-woocommerce-product-gallery.wcgs-transition-none.wcgs_preloader_normal .wcgs-carousel,
+#wpgs-gallery.wcgs-woocommerce-product-gallery.wcgs-spswiper-before-init.wcgs_preloader_normal .gallery-navigation-carousel {
+	opacity: 1;
+	visibility: visible;
+}
+
 #wpgs-gallery {
 	display: inline-block;
 	z-index: 0;
@@ -953,6 +966,14 @@ iframe.wcgs-iframe~.wcgs-video-icon-wrapper {
 #wpgs-gallery .wcgs-slider-image-caption {
 	-webkit-user-select: text;
 	user-select: text;
+}
+
+/* Ease the grayscale image effects between their default and hover state. */
+.gray_normal_hover,
+.gray_onhover,
+.gray_onhover~.wcgs-photo {
+	-webkit-transition: -webkit-filter 0.4s ease-in-out, filter 0.4s ease-in-out;
+	transition: -webkit-filter 0.4s ease-in-out, filter 0.4s ease-in-out;
 }
 
 .gray_normal_hover {
@@ -1306,6 +1327,7 @@ iframe.wcgs-iframe~.wcgs-video-icon-wrapper {
 .woocommerce .vjs-poster img {
 	width: 100%;
 	height: 100%;
+	object-fit: cover;
 }
 
 .gallery-navigation-carousel.vertical .spswiper-wrapper {

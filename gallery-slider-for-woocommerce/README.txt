@@ -3,9 +3,10 @@ Contributors: shapedplugin, rubel_miah, khalilu, shamimmiashuhagh
 Tags: woocommerce product gallery carousel, woocommerce product gallery slider, product image zoom, additional variation images gallery, product featured video
 Requires at least: 6.6
 Tested up to: 7.2
+Requires PHP: 7.0
 WC requires at least: 4.5
 WC tested up to: 11.3
-Stable tag: 4.0.1
+Stable tag: 4.1.0
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -198,6 +199,17 @@ The plugin is compatible with all the popular themes and plugins, especially Woo
 
 The plugin is fully compatible with WordPress multisite, including network-activated and activated on individual sites.
 
+## 🆕 What's New in Version 4.0 ##
+
+* **Redesigned dashboard with a live preview** of your product page, so you see every change before you save.
+* **Desktop, tablet, and mobile previews**, plus separate tablet and mobile values for spacing, thumbnails, and icon sizes.
+* **Per-Product Layouts page** to edit layouts with live preview and assign or exclude products and categories from one searchable panel.
+* **Setup Wizard** that gets your gallery ready in minutes after install.
+* **Works with the WooCommerce core variation gallery** – your existing variation images are moved over automatically.
+* **Gallery Image Caption** option to show captions on gallery images.
+* **Product Video Gallery switch** to turn product videos on or off.
+* **Variation Swatches page** in the Product Gallery menu.
+
 ## Reno Product Gallery Pro Features 🚀 ##
 
 Reno Product Gallery Pro offers more robust features and easy customizations that will take your product gallery beyond limitations and boost your sales growth.
@@ -382,31 +394,50 @@ Yes, the plugin is compatible with the most popular WooCommerce themes. We’re 
 
 == Screenshots ==
 
-1. Product Gallery Slider
-2. Additional Variation Gallery Images
-3. Thumbnails Left Layout
-4. Thumbnails Right Layout
-5. Product Image Zoom
-6. Product Image Lightbox
-7. General Settings
-8. Gallery Slider Settings
-9. Navigation and Pagination
-10. Thumbnails Navigation
-11. Product Image
-12. Product Image Zoom
-13. Product Video Gallery
-14. Lightbox Settings
-15. Advanced Controls
-16. Additional CSS & JS
-17. Import & Export
-18. Migration
-19. Speed Optimization Settings
-20. Manage Layouts
-21. Assign layouts
+1. Thumbnails Bottom Layout
+2. Thumbnails Left Layout
+3. Thumbnails Right Layout
+4. Thumbnails Top Layout
+5. Slider Layout
+6. Product Gallery Slider
+7. Additional Variation Gallery Images
+8. Product Image Zoom
+9. Product Image Lightbox
+10. Mobile Responsive Gallery
+11. Gallery Layouts with Live Preview
+12. Per-Product Layouts
+13. Lightbox Settings
+14. Advanced Settings
+15. Speed Optimization Settings
+16. Migration Settings
 
 
 == Changelog ==
 
+= Version 4.1.0 – Dec 07, 2026 =
+* New: Product Audio feature for the product gallery. Add an audio clip, like a designer's note or care guide, to any product.
+* New: Audio player position: below the gallery, below the short description, or above or below the Add to Cart button.
+* New: Supports all popular audio formats: AAC, FLAC, M4A, MP3, OGG, and WAV.
+* New: Code editor for the Additional CSS & JS fields, with syntax highlighting, line numbers, and error checking.
+* Improved: Gallery, image zoom, and variation image editor now work without jQuery.
+* Improved: Smooth fade-in hover effects on arrows, thumbnails, lightbox icon, and video icon.
+* Improved: Tidier Per-Product Layouts page, with the upgrade banner below the table and bulk actions shown only when layouts are selected.
+* Improved: Setup Wizard now suggests ShapedRecover in place of Product Tabs.
+* Improved: Plugin icons in admin notices and the Setup Wizard now load locally.
+* Fixed: Product page no longer shifts while the gallery loads.
+* Fixed: Conflict with other plugins or themes that load their own Carousel or Panzoom scripts.
+* Fixed: Large empty gap around images in the Slider layout with vertical slide orientation.
+* Fixed: Lightbox toolbar and arrows no longer fade out, and other plugins' lightbox links keep their own settings.
+* Fixed: Copy shortcode button now works on sites without HTTPS.
+* Fixed: "Reno Product Gallery Video" heading no longer takes your theme's heading styles outside product screens.
+* Fixed: Dashboard number fields no longer cut off 4- and 5-digit values like 12000 ms.
+* Fixed: Variation Swatches page now shows a Refresh button when plugin status can't be loaded.
+* Fixed: PHP 8.1 deprecation notice for gallery URLs without a path.
+* Security: Product video links are now added to the gallery safely.
+* Security: All plugin files now block direct browser access.
+* Security: Updated Video.js to 8.24.1, fixing a security issue in the previous version.
+* Updated: Language (.pot) file and translations.
+* Tested: WordPress 7.2 and WooCommerce 11.3.
 
 = Version 4.0.1 – Nov 24, 2026 =
 * New: Japanese, German, Spanish, French, Italian, and Dutch translations, so the dashboard, admin notices, and product gallery appear in your site or profile language.

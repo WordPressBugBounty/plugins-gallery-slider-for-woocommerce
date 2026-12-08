@@ -203,21 +203,21 @@ class Woo_Gallery_Slider_Global_Settings_API {
 		// it falls back to the field default, which is the free fallback value.
 		$general = array(
 			// General.
-			'gallery_layout'                       => $enum( array( 'horizontal', 'vertical', 'vertical_right', 'horizontal_top', 'hide_thumb' ), 'horizontal' ),
-			'thumbnails_item_to_show'              => $number( 4, 1, 10 ),
-			'vertical_thumbs_width'                => $number( 20, 1, 100 ),
-			'thumbnails_sliders_space'             => $group(
+			'gallery_layout'                     => $enum( array( 'horizontal', 'vertical', 'vertical_right', 'horizontal_top', 'hide_thumb' ), 'horizontal' ),
+			'thumbnails_item_to_show'            => $number( 4, 1, 10 ),
+			'vertical_thumbs_width'              => $number( 20, 1, 100 ),
+			'thumbnails_sliders_space'           => $group(
 				array(
 					'width'  => $number( 6 ),
 					'height' => $number( 6 ),
 				)
 			),
-			'thumbnails_inner_padding'             => $number( 0 ),
-			'thumbnails_sizes'                     => array(
+			'thumbnails_inner_padding'           => $number( 0 ),
+			'thumbnails_sizes'                   => array(
 				'type'    => 'image_size',
 				'default' => 'shop_thumbnail',
 			),
-			'border_normal_width_for_thumbnail'    => $group(
+			'border_normal_width_for_thumbnail'  => $group(
 				array(
 					'all'    => $number( 1, 0, 100 ),
 					'radius' => $number( 0, 0, 999 ),
@@ -225,22 +225,22 @@ class Woo_Gallery_Slider_Global_Settings_API {
 					'color3' => $color( '#0085BA' ),
 				)
 			),
-			'thumbnails_hover_effect'              => $enum( array( 'none', 'zoom_out', 'slide_down' ), 'none' ),
-			'thumb_active_on'                      => $enum( array( 'click' ), 'click' ),
-			'thumbnail_style'                      => $enum( array( 'border_around', 'top_line' ), 'border_around' ),
-			'border_width_for_active_thumbnail'    => $group(
+			'thumbnails_hover_effect'            => $enum( array( 'none', 'zoom_out', 'slide_down' ), 'none' ),
+			'thumb_active_on'                    => $enum( array( 'click' ), 'click' ),
+			'thumbnail_style'                    => $enum( array( 'border_around', 'top_line' ), 'border_around' ),
+			'border_width_for_active_thumbnail'  => $group(
 				array(
 					'all'    => $number( 2, 0, 100 ),
 					'color2' => $color( '#0085BA' ),
 				)
 			),
-			'border_bottom_for_active_thumbnail'   => $group(
+			'border_bottom_for_active_thumbnail' => $group(
 				array(
 					'all'    => $number( 2, 0, 100 ),
 					'color2' => $color( '#237c92' ),
 				)
 			),
-			'active_thumb_shadow'                  => $group(
+			'active_thumb_shadow'                => $group(
 				array(
 					'horizontal' => $number( 0, -999 ),
 					'vertical'   => $number( 0, -999 ),
@@ -249,9 +249,9 @@ class Woo_Gallery_Slider_Global_Settings_API {
 					'color'      => $color( 'rgba(0,0,0,0.50)' ),
 				)
 			),
-			'inactive_thumbnails_effect'           => $enum( array( 'grayscale', 'none' ), 'none' ),
-			'gallery_width'                        => $number( 50, 1 ),
-			'gallery_responsive_width'             => $group(
+			'inactive_thumbnails_effect'         => $enum( array( 'grayscale', 'none' ), 'none' ),
+			'gallery_width'                      => $number( 50, 1 ),
+			'gallery_responsive_width'           => $group(
 				array(
 					'width'   => $number( 0 ),
 					'height'  => $number( 720 ),
@@ -259,14 +259,14 @@ class Woo_Gallery_Slider_Global_Settings_API {
 					'unit'    => $enum( array( 'px', '%', 'em' ), 'px' ),
 				)
 			),
-			'gallery_bottom_gap'                   => $number( 30 ),
-			'gallery_image_source'                 => $enum( array( 'attached', 'uploaded' ), 'uploaded' ),
-			'include_feature_image_to_gallery'     => array(
+			'gallery_bottom_gap'                 => $number( 30 ),
+			'gallery_image_source'               => $enum( array( 'attached', 'uploaded' ), 'uploaded' ),
+			'include_feature_image_to_gallery'   => array(
 				'type'    => 'multi',
 				'options' => array( 'default_gl', 'variable_gl' ),
 				'default' => array( 'default_gl' ),
 			),
-			'show_caption'                         => $switch( false ),
+			'show_caption'                       => $switch( false ),
 		);
 
 		$gallery = array(
@@ -362,16 +362,36 @@ class Woo_Gallery_Slider_Global_Settings_API {
 			'video_popup_place'                    => $enum( array( 'inline', 'popup' ), 'popup' ),
 			'video_icon'                           => $enum( array( 'play-01', 'play-02', 'play-03', 'play-04', 'play-05', 'play-06', 'play-07', 'play-08', 'play-09', 'native' ), 'play-01' ),
 			'video_order'                          => $enum( array( 'usual', 'video_come_last' ), 'usual' ),
+
+			// Product Gallery: Product Audio (the clip is per product, see Woo_Gallery_Slider_Product_Audio).
+			// Over Featured Image, Above/Below Title and the Pill and Mini players are Pro's.
+			'product_audio'                        => $switch( false ),
+			'audio_placement'                      => $enum( array( 'below_gallery', 'below_excerpt', 'above_cart', 'below_cart' ), 'below_gallery' ),
+			'audio_style'                          => $enum( array( 'card' ), 'card' ),
+			'audio_icon'                           => $enum( array( 'speaker', 'headphones', 'music', 'mic' ), 'speaker' ),
+			'audio_button_color'                   => $colors(
+				array(
+					'icon' => '#1d1d1f',
+					'bg'   => '#ffffff',
+				)
+			),
+			'audio_progress_color'                 => $colors(
+				array(
+					'progress' => '#7c3aed',
+					'track'    => '#efeff1',
+				)
+			),
+			'audio_show_time'                      => $switch( true ),
 		);
 
 		$lightbox = array(
 			// Lightbox.
-			'lightbox'                             => $switch( true ),
-			'lightbox_sliding_effect'              => $enum( array( 'slide', 'classic', 'crossfade', 'no_animation' ), 'slide' ),
-			'lightbox_icon_position'               => $enum( array( 'top_right', 'top_left', 'bottom_right', 'bottom_left', 'middle' ), 'top_right' ),
-			'lightbox_icon'                        => $enum( array( 'search', 'search-plus', 'plus', 'info' ), 'search' ),
-			'lightbox_icon_size'                   => $number( 13 ),
-			'lightbox_icon_color_group'            => $colors(
+			'lightbox'                  => $switch( true ),
+			'lightbox_sliding_effect'   => $enum( array( 'slide', 'classic', 'crossfade', 'no_animation' ), 'slide' ),
+			'lightbox_icon_position'    => $enum( array( 'top_right', 'top_left', 'bottom_right', 'bottom_left', 'middle' ), 'top_right' ),
+			'lightbox_icon'             => $enum( array( 'search', 'search-plus', 'plus', 'info' ), 'search' ),
+			'lightbox_icon_size'        => $number( 13 ),
+			'lightbox_icon_color_group' => $colors(
 				array(
 					'color'          => '#fff',
 					'hover_color'    => '#fff',
@@ -379,11 +399,11 @@ class Woo_Gallery_Slider_Global_Settings_API {
 					'hover_bg_color' => 'rgba(0, 0, 0, 0.8)',
 				)
 			),
-			'lightbox_caption'                     => $switch( true ),
-			'lightbox_caption_size'                => $number( 14 ),
-			'caption_color'                        => $color( '#ffffff' ),
-			'l_img_counter'                        => $switch( true ),
-			'gallery_fs_btn'                       => $switch( true ),
+			'lightbox_caption'          => $switch( true ),
+			'lightbox_caption_size'     => $number( 14 ),
+			'caption_color'             => $color( '#ffffff' ),
+			'l_img_counter'             => $switch( true ),
+			'gallery_fs_btn'            => $switch( true ),
 		);
 
 		return array(

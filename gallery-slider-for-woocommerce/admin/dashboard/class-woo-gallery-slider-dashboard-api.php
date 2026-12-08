@@ -134,7 +134,6 @@ class Woo_Gallery_Slider_Dashboard_API {
 					// The Setup Wizard and the Variation Swatches page install and activate add-ons.
 					'canInstallPlugins' => current_user_can( 'install_plugins' ) && current_user_can( 'activate_plugins' ),
 				),
-				'stats'         => $this->get_stats(),
 			)
 		);
 	}
@@ -266,41 +265,5 @@ class Woo_Gallery_Slider_Dashboard_API {
 		set_transient( self::CHANGELOG_TRANSIENT, $changelog, '' === $changelog ? HOUR_IN_SECONDS : DAY_IN_SECONDS );
 
 		return $changelog;
-	}
-
-	/**
-	 * Plugin usage stats.
-	 *
-	 * @since 4.0.0
-	 * @return array
-	 */
-	private function get_stats() {
-		global $wpdb;
-
-		$layouts      = wp_count_posts( 'wcgs_layouts' );
-		$assigns      = get_option( 'wcgs_assigns', array() );
-		$assign_rules = ! empty( $assigns['assign_layout_data'] ) && is_array( $assigns['assign_layout_data'] ) ? count( $assigns['assign_layout_data'] ) : 0;
-		$settings     = get_option( 'wcgs_settings', array() );
-
-		// With the WooCommerce core variation gallery, its galleries count too.
-		$gallery_key = Woo_Gallery_Slider_Variation_Gallery::core_enabled() ? '_product_image_gallery' : 'woo_gallery_slider';
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$variation_galleries = (int) $wpdb->get_var(
-			$wpdb->prepare(
-				"SELECT COUNT( DISTINCT pm.post_id ) FROM {$wpdb->postmeta} pm
-				INNER JOIN {$wpdb->posts} p ON p.ID = pm.post_id
-				WHERE pm.meta_key IN ( %s, %s ) AND pm.meta_value NOT IN ( '', '[]' ) AND p.post_type = %s AND p.post_status <> 'trash'",
-				'woo_gallery_slider',
-				$gallery_key,
-				'product_variation'
-			)
-		);
-
-		return array(
-			'layouts'            => isset( $layouts->publish ) ? (int) $layouts->publish : 0,
-			'assignRules'        => $assign_rules,
-			'variationGalleries' => $variation_galleries,
-			'galleryCache'       => ! empty( $settings['gallery_cache'] ),
-		);
 	}
 }

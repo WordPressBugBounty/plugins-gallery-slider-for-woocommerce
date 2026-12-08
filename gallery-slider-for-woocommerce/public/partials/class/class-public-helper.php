@@ -7,6 +7,11 @@
  * @author     ShapedPlugin <support@shapedplugin.com>
  */
 
+// don't call the file directly.
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /**
  * Helper class for Public functionality.
  *
@@ -50,7 +55,7 @@ class WCGS_Public_Helper {
 	 * Settings of features the free plugin does not have. free_settings()
 	 * drops them (and every `shop*` / `playlist_*` key), so the gallery runs on
 	 * the free defaults whatever is stored. Kept in step with FREE_REMOVED_KEYS
-	 * in src/admin/pages/globalSettings/LivePreview/engine/settings.js.
+	 * in src/pages/globalSettings/LivePreview/engine/settings.js.
 	 *
 	 * @since 4.0.0
 	 * @var string[]
@@ -136,6 +141,36 @@ class WCGS_Public_Helper {
 		'lightbox_thumb_style',
 		'gallery_dl_btn',
 		'gallery_middle_btn',
+		// Product Audio (the free player is the Card below the gallery or in the summary, with one clip).
+		'audio_position',
+		'audio_overlay_style',
+		'audio_expand_hover',
+		'audio_multiple',
+		'audio_cover',
+		'audio_width',
+		'audio_fixed_width',
+		'audio_icon_size',
+		'audio_btn_shape',
+		'audio_anim',
+		'audio_accent_color',
+		'audio_progress_indicator',
+		'audio_ring_width',
+		'audio_handle',
+		'audio_progress_height',
+		'audio_active_style',
+		'audio_box_color',
+		'audio_border',
+		'audio_shadow_type',
+		'audio_shadow',
+		'audio_padding',
+		'audio_radius',
+		'audio_height',
+		'audio_title_size',
+		'audio_show_caption',
+		'audio_show_count',
+		'audio_autoplay',
+		'audio_loop',
+		'audio_mobile',
 		// Advanced.
 		'disable_gallery',
 		'disable_specific_product_type',
@@ -170,6 +205,8 @@ class WCGS_Public_Helper {
 		'video_icon'                 => array( array( 'play-01', 'play-02', 'play-03', 'play-04', 'play-05', 'play-06', 'play-07', 'play-08', 'play-09', 'native' ), 'play-01' ),
 		'thumbnails_sizes'           => array( null, 'shop_thumbnail' ),
 		'image_sizes'                => array( null, 'woocommerce_single' ),
+		'audio_placement'            => array( array( 'below_gallery', 'below_excerpt', 'above_cart', 'below_cart' ), 'below_gallery' ),
+		'audio_style'                => array( array( 'card' ), 'card' ),
 	);
 
 	/**
@@ -551,13 +588,13 @@ class WCGS_Public_Helper {
 	/**
 	 * Comparison function to sort based on any other key's presence within the inner arrays.
 	 *
-	 * @param  array $a array.
-	 * @param  array $b array.
-	 * @return array
+	 * @param  array|null $a array.
+	 * @param  array|null $b array.
+	 * @return int
 	 */
 	public function wcgs_sort_by_has_key_add_last( $a, $b ) {
-		$has_key_a = array_key_exists( 'video', $a );
-		$has_key_b = array_key_exists( 'video', $b );
+		$has_key_a = is_array( $a ) && array_key_exists( 'video', $a );
+		$has_key_b = is_array( $b ) && array_key_exists( 'video', $b );
 
 		if ( $has_key_a && ! $has_key_b ) {
 			return 1; // $a comes after $b
